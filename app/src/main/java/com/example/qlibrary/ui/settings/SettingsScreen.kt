@@ -576,7 +576,7 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        text = "Gestion de bibliothèque personnelle et suivi de lectures hors-ligne. Données distantes via Google Books, Open Library et BnF.",
+                        text = "Gestion de bibliothèque personnelle et suivi de lectures hors-ligne. Données distantes via Google Books, Open Library et BnF. \n https://github.com/NotXaze/QLibrary",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

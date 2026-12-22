@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Book 1 with Pléiade band cutouts -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M31.8,37h6.6c0.66,0 1.2,0.54 1.2,1.2v30.6c0,0.66 -0.54,1.2 -1.2,1.2h-6.6c-0.66,0 -1.2,-0.54 -1.2,-1.2v-30.6c0,-0.66 0.54,-1.2 1.2,-1.2zM30.6,40.4h9v1.2h-9zM30.6,66.4h9v1.2h-9z" />
+
+    <!-- Book 2 with Pléiade band cutouts -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M42.3,32h7.1c0.66,0 1.2,0.54 1.2,1.2v35.6c0,0.66 -0.54,1.2 -1.2,1.2h-7.1c-0.66,0 -1.2,-0.54 -1.2,-1.2v-35.6c0,-0.66 0.54,-1.2 1.2,-1.2zM41.1,35.4h9.5v1.2h-9.5zM41.1,66.4h9.5v1.2h-9.5z" />
+
+    <!-- Book 3 with Pléiade band cutouts -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M53.3,38h6.6c0.66,0 1.2,0.54 1.2,1.2v29.6c0,0.66 -0.54,1.2 -1.2,1.2h-6.6c-0.66,0 -1.2,-0.54 -1.2,-1.2v-29.6c0,-0.66 0.54,-1.2 1.2,-1.2zM52.1,41.4h9v1.2h-9zM52.1,66.4h9v1.2h-9z" />
+
+    <!-- Book 4 leaning with Pléiade band cutouts -->
+    <group
+        android:pivotX="68.6"
+        android:pivotY="70"
+        android:rotation="-12">
+        <path
+            android:fillColor="#000000"
+            android:fillType="evenOdd"
+            android:pathData="M69.8,34h6.6c0.66,0 1.2,0.54 1.2,1.2v33.6c0,0.66 -0.54,1.2 -1.2,1.2h-6.6c-0.66,0 -1.2,-0.54 -1.2,-1.2v-33.6c0,-0.66 0.54,-1.2 1.2,-1.2zM68.6,37.4h9v1.2h-9zM68.6,66.4h9v1.2h-9z" />
+    </group>
+
+    <!-- Shelf plank (with slight gap below books for clarity in monochrome) -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M27,71h54c0.55,0 1,0.45 1,1v1.4c0,0.55 -0.45,1 -1,1h-54c-0.55,0 -1,-0.45 -1,-1v-1.4c0,-0.55 0.45,-1 1,-1z" />
+
+    <!-- Bookmark ribbon -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M42.8,71h3.2v6.6l-1.6,-1.6l-1.6,1.6z" />
+</vector>
