@@ -60,7 +60,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.qlibrary.BuildConfig
@@ -575,8 +581,25 @@ fun SettingsScreen(
                         text = "QLibrary — Version ${BuildConfig.VERSION_NAME}",
                         style = MaterialTheme.typography.bodyMedium
                     )
+                    val githubUrl = "https://github.com/${BuildConfig.GITHUB_REPO}"
+                    val aboutText = buildAnnotatedString {
+                        append("Gestion de bibliothèque personnelle et suivi de lectures hors-ligne. Données distantes via Google Books, Open Library et BnF.\n")
+                        withLink(
+                            LinkAnnotation.Url(
+                                url = githubUrl,
+                                styles = TextLinkStyles(
+                                    style = SpanStyle(
+                                        color = MaterialTheme.colorScheme.primary,
+                                        textDecoration = TextDecoration.Underline
+                                    )
+                                )
+                            )
+                        ) {
+                            append(githubUrl)
+                        }
+                    }
                     Text(
-                        text = "Gestion de bibliothèque personnelle et suivi de lectures hors-ligne. Données distantes via Google Books, Open Library et BnF. \n https://github.com/NotXaze/QLibrary",
+                        text = aboutText,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
