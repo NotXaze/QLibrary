@@ -126,4 +126,4 @@ app/src/main/java/com/example/qlibrary/
 
 ## Licence
 
-À compléter selon la licence choisie (ex. MIT, Apache 2.0, etc.).
+Ce projet est distribué sous licence **GNU General Public License v3.0 (GPLv3)**. Voir le fichier [LICENSE](LICENSE) pour plus de détails.

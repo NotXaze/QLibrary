@@ -1,18 +1,35 @@
+# Build & cache Gradle
+build/
+**/build/
+.gradle/
+app/.gradle/
+
+# Configuration locale & secrets
+local.properties
+keystore.properties
+*.jks
+*.keystore
+
+# Android Studio / IntelliJ
 *.iml
-.gradle
-/local.properties
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
-.DS_Store
-/build
 /captures
 .externalNativeBuild
 .cxx
-local.properties
-keystore.properties
-*.jks
-*.keystore
+
+# Fichiers générés
+*.apk
+*.aab
+
+# Système (Windows / macOS)
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Logs
+*.log
