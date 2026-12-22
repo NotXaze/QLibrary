@@ -279,6 +279,7 @@ class ShelfWidgetLayoutTest {
             WidgetBookendPlacement(12L, ShelfBookendStyle.POTTED_PLANT),
             WidgetBookendPlacement(12L, ShelfBookendStyle.MANDRAKE),
             WidgetBookendPlacement(12L, ShelfBookendStyle.AMETHYST_GEODE),
+            WidgetBookendPlacement(24L, ShelfBookendStyle.COLOSSEUM),
             WidgetBookendPlacement(42L, ShelfBookendStyle.BARAD_DUR),
             WidgetBookendPlacement(77L, ShelfBookendStyle.ATREIDES_BULL),
             WidgetBookendPlacement(99L, ShelfBookendStyle.WORLD_GLOBE),
@@ -337,15 +338,15 @@ class ShelfWidgetLayoutTest {
         val entries = listOf(
             ShelfInputItem.BookItem(books[0]),
             ShelfInputItem.BookItem(books[1]),
-            ShelfInputItem.BookendItem(ShelfBookendStyle.AMETHYST_GEODE), // 3 units
+            ShelfInputItem.BookendItem(ShelfBookendStyle.AMETHYST_GEODE), // 4 units
             ShelfInputItem.BookItem(books[2]),
             ShelfInputItem.BookItem(books[3]),
-            ShelfInputItem.BookendItem(ShelfBookendStyle.DEATH_STAR_GLOBE), // 4 units
+            ShelfInputItem.BookendItem(ShelfBookendStyle.DEATH_STAR_GLOBE), // 5 units
             ShelfInputItem.BookItem(books[4]),
             ShelfInputItem.BookItem(books[5])
         )
 
-        // Row capacity = 12 units -> Row 0: B0(2)+B1(2)+Geode(3)+B2(2)+B3(2)=11u; Row 1: Globe(4)+B4(2)+B5(2)=8u
+        // Row capacity = 12 units -> Row 0: B0(2)+B1(2)+Geode(4)+B2(2)+B3(2)=12u; Row 1: Globe(5)+B4(2)+B5(2)=9u
         val distributed = ShelfWidgetLayout.distributeEntriesIntoRows(
             entries = entries,
             rowCount = 2,
@@ -369,7 +370,7 @@ class ShelfWidgetLayoutTest {
         val endsWithBookend = listOf(
             PlacedShelfEntry.BookEntry(PlacedShelfBook(books[0], 0, 2)),
             PlacedShelfEntry.BookEntry(PlacedShelfBook(books[1], 1, 2)),
-            PlacedShelfEntry.BookendEntry(ShelfBookendStyle.POTTED_PLANT, 3)
+            PlacedShelfEntry.BookendEntry(ShelfBookendStyle.POTTED_PLANT, 4)
         )
         val arrangedEnding = ShelfWidgetLayout.arrangeRowEntries(
             rowEntries = endsWithBookend,
@@ -392,6 +393,7 @@ class ShelfWidgetLayoutTest {
         assertTrue(!ShelfBookendStyle.baseStyles.contains(ShelfBookendStyle.MANDRAKE))
         assertTrue(!ShelfBookendStyle.baseStyles.contains(ShelfBookendStyle.BARAD_DUR))
         assertTrue(!ShelfBookendStyle.baseStyles.contains(ShelfBookendStyle.ATREIDES_BULL))
+        assertTrue(!ShelfBookendStyle.baseStyles.contains(ShelfBookendStyle.COLOSSEUM))
 
         // World Globe owns Death Star Globe as its alternative variant
         assertTrue(ShelfBookendStyle.WORLD_GLOBE.hasAlternatives())
@@ -421,8 +423,12 @@ class ShelfWidgetLayoutTest {
         assertEquals(ShelfBookendStyle.ATREIDES_BULL, ShelfBookendStyle.BARAD_DUR.nextVariant())
         assertEquals(ShelfBookendStyle.ANTIQUE_COLUMN, ShelfBookendStyle.ATREIDES_BULL.nextVariant())
 
-        // Styles without alternatives stay unchanged
-        assertTrue(!ShelfBookendStyle.AMETHYST_GEODE.hasAlternatives())
-        assertEquals(ShelfBookendStyle.AMETHYST_GEODE, ShelfBookendStyle.AMETHYST_GEODE.nextVariant())
+        // Amethyst Geode owns Colosseum as its alternative variant
+        assertTrue(ShelfBookendStyle.AMETHYST_GEODE.hasAlternatives())
+        assertEquals(listOf(ShelfBookendStyle.COLOSSEUM), ShelfBookendStyle.AMETHYST_GEODE.alternatives())
+        assertEquals(ShelfBookendStyle.AMETHYST_GEODE, ShelfBookendStyle.COLOSSEUM.baseStyle)
+        assertTrue(ShelfBookendStyle.COLOSSEUM.isAlternative)
+        assertEquals(ShelfBookendStyle.COLOSSEUM, ShelfBookendStyle.AMETHYST_GEODE.nextVariant())
+        assertEquals(ShelfBookendStyle.AMETHYST_GEODE, ShelfBookendStyle.COLOSSEUM.nextVariant())
     }
 }

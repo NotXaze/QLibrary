@@ -9,6 +9,7 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -51,6 +52,7 @@ object ShelfBookendRenderer {
 
         // Logical design box (cx = 0, plankY = 0, object extends upward into negative Y)
         val designW = when (style) {
+            ShelfBookendStyle.COLOSSEUM -> 74f
             ShelfBookendStyle.ATREIDES_BULL -> 64f
             ShelfBookendStyle.WORLD_GLOBE, ShelfBookendStyle.DEATH_STAR_GLOBE -> 62f
             ShelfBookendStyle.POTTED_PLANT, ShelfBookendStyle.MANDRAKE -> 52f
@@ -58,14 +60,16 @@ object ShelfBookendRenderer {
             ShelfBookendStyle.AMETHYST_GEODE -> 52f
         }
         val designH = when (style) {
-            ShelfBookendStyle.ANTIQUE_COLUMN, ShelfBookendStyle.BARAD_DUR -> 108f
+            ShelfBookendStyle.BARAD_DUR -> 108f
             ShelfBookendStyle.ATREIDES_BULL -> 104f
             ShelfBookendStyle.WORLD_GLOBE, ShelfBookendStyle.DEATH_STAR_GLOBE -> 102f
+            ShelfBookendStyle.ANTIQUE_COLUMN -> 98f
             ShelfBookendStyle.POTTED_PLANT, ShelfBookendStyle.MANDRAKE -> 96f
             ShelfBookendStyle.AMETHYST_GEODE -> 94f
+            ShelfBookendStyle.COLOSSEUM -> 54f
         }
 
-        val scale = minOf((widthPx * 0.94f) / designW, (heightPx * 0.90f) / designH)
+        val scale = minOf((widthPx * 0.98f) / designW, (heightPx * 0.96f) / designH)
         val cx = widthPx / 2f
         val plankY = heightPx
 
@@ -82,6 +86,7 @@ object ShelfBookendRenderer {
             ShelfBookendStyle.BARAD_DUR -> drawBaradDur(canvas, isDarkMode)
             ShelfBookendStyle.ATREIDES_BULL -> drawAtreidesBull(canvas, isDarkMode)
             ShelfBookendStyle.AMETHYST_GEODE -> drawAmethystGeode(canvas, isDarkMode)
+            ShelfBookendStyle.COLOSSEUM -> drawColosseum(canvas, isDarkMode)
             ShelfBookendStyle.WORLD_GLOBE -> drawWorldGlobe(canvas, isDarkMode)
             ShelfBookendStyle.DEATH_STAR_GLOBE -> drawDeathStarGlobe(canvas, isDarkMode)
         }
@@ -1937,6 +1942,181 @@ object ShelfBookendRenderer {
                 strokeWidth = 0.75f
             }
         )
+    }
+
+    private fun drawColosseum(canvas: Canvas, isDarkMode: Boolean) {
+        // Warm Roman travertine gradient (key light from top-left, shadowed right flank)
+        val stonePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -36f, 0f, 36f, 0f,
+                intArrayOf(
+                    Color.parseColor("#C2B5A0"),
+                    Color.parseColor("#F0E9DC"),
+                    Color.parseColor("#D3C7B3"),
+                    Color.parseColor("#A99C88"),
+                    Color.parseColor("#7D7261")
+                ),
+                floatArrayOf(0f, 0.26f, 0.64f, 0.88f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        val innerWallPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -20f, 0f, 34f, 0f,
+                intArrayOf(
+                    Color.parseColor("#786C5B"),
+                    Color.parseColor("#A39580"),
+                    Color.parseColor("#615647")
+                ),
+                floatArrayOf(0f, 0.52f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        val vaultPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor(if (isDarkMode) "#262019" else "#3A3126")
+        }
+        val innerArchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(138, 26, 20, 14)
+        }
+        val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(if (isDarkMode) 112 else 76, 36, 28, 18)
+        }
+        val soffitHighlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(62, 238, 228, 210)
+            style = Paint.Style.STROKE
+            strokeWidth = 0.45f
+            strokeCap = Paint.Cap.ROUND
+        }
+
+        // Recessed inner amphitheater ring (visible behind the iconic broken right façade)
+        canvas.drawPath(Path().apply {
+            moveTo(-30f, -3f)
+            lineTo(-30f, -34.5f)
+            quadTo(0f, -37.2f, 33.0f, -33.8f)
+            lineTo(34.0f, -3f)
+            close()
+        }, innerWallPaint)
+
+        // Inner recessed arches peeking out on the right side
+        val innerArchXs = floatArrayOf(13.5f, 20.0f, 26.0f, 30.8f)
+        for (yBase in floatArrayOf(-13.5f, -24.5f)) {
+            for (ax in innerArchXs) {
+                val hw = if (ax > 27f) 1.35f else 1.85f
+                val arcCenterY = yBase - 4.5f
+                val archPath = Path().apply {
+                    arcTo(
+                        RectF(ax - hw, arcCenterY - hw, ax + hw, arcCenterY + hw),
+                        180f, 180f, true
+                    )
+                    lineTo(ax + hw, yBase)
+                    lineTo(ax - hw, yBase)
+                    close()
+                }
+                canvas.drawPath(archPath, innerArchPaint)
+            }
+        }
+
+        // Main outer travertine façade (wide curved amphitheater + stepped diagonal break on right)
+        canvas.drawPath(Path().apply {
+            moveTo(-35.5f, -3.2f)
+            lineTo(-34.8f, -44.2f)
+            quadTo(-14.0f, -47.2f, 8.5f, -45.5f)
+            lineTo(11.5f, -35.8f)
+            lineTo(18.8f, -35.2f)
+            lineTo(22.2f, -25.4f)
+            lineTo(34.6f, -24.2f)
+            lineTo(35.5f, -3.2f)
+            close()
+        }, stonePaint)
+
+        // Grounded travertine step base flush on the shelf plank
+        canvas.drawRoundRect(RectF(-37.0f, -3.6f, 37.0f, 0f), 1.2f, 1.2f, stonePaint)
+
+        // 3 tiers of foreshortened Roman arches (wider in center, narrower toward curved flanks)
+        val archXs = floatArrayOf(-31.0f, -25.6f, -19.5f, -12.8f, -5.8f, 1.2f, 8.2f, 15.0f, 21.4f, 27.2f, 31.8f)
+        val tierSpecs = arrayOf(
+            floatArrayOf(-4.2f, 7.8f, 33.0f),
+            floatArrayOf(-15.2f, 7.6f, 33.0f),
+            floatArrayOf(-26.0f, 7.4f, 17.0f)
+        )
+        for (spec in tierSpecs) {
+            val yBotBase = spec[0]
+            val archH = spec[1]
+            val maxX = spec[2]
+            for (cx in archXs) {
+                if (cx > maxX) continue
+                val norm = abs(cx) / 34.0f
+                val halfW = 2.15f * maxOf(0.56f, cos((norm * 1.05f).toDouble()).toFloat())
+                val curveLift = (1f - norm * norm) * 1.15f
+                val yB = yBotBase - curveLift
+                val topY = yB - archH
+                val arcCenterY = topY + halfW
+
+                val archPath = Path().apply {
+                    arcTo(
+                        RectF(cx - halfW, arcCenterY - halfW, cx + halfW, arcCenterY + halfW),
+                        180f, 180f, true
+                    )
+                    lineTo(cx + halfW, yB)
+                    lineTo(cx - halfW, yB)
+                    close()
+                }
+                canvas.drawPath(archPath, vaultPaint)
+
+                // Subtle inner stone soffit highlight
+                val soffitR = (halfW - 0.25f).coerceAtLeast(0.5f)
+                canvas.drawArc(
+                    RectF(cx - soffitR, arcCenterY - soffitR, cx + soffitR, arcCenterY + soffitR),
+                    198f, 99f, false, soffitHighlightPaint
+                )
+            }
+        }
+
+        // Top attic story (rectangular windows along the intact upper ring)
+        for (wx in floatArrayOf(-27.5f, -19.5f, -11.5f, -3.5f, 4.2f)) {
+            val norm = abs(wx) / 34.0f
+            val lift = (1f - norm * norm) * 1.15f
+            canvas.drawRoundRect(
+                RectF(wx - 1.25f, -42.2f - lift, wx + 1.25f, -39.2f - lift),
+                0.35f, 0.35f, vaultPaint
+            )
+        }
+
+        // Curved horizontal cornice ledges + undercut cast shadows
+        fun drawCurvedCornice(leftX: Float, rightX: Float, baseY: Float, thickness: Float) {
+            val rightOffset = if (rightX > 20f) 0.3f else -0.6f
+            canvas.drawPath(Path().apply {
+                moveTo(leftX, baseY)
+                quadTo(0f, baseY - 2.2f, rightX, baseY + rightOffset)
+                lineTo(rightX, baseY + thickness + rightOffset)
+                quadTo(0f, baseY + thickness - 2.2f, leftX, baseY + thickness)
+                close()
+            }, stonePaint)
+
+            canvas.drawPath(Path().apply {
+                moveTo(leftX + 0.6f, baseY + thickness)
+                quadTo(0f, baseY + thickness - 2.2f, rightX - 0.6f, baseY + thickness + rightOffset)
+                lineTo(rightX - 0.6f, baseY + thickness + 1.0f + rightOffset)
+                quadTo(0f, baseY + thickness + 1.0f - 2.2f, leftX + 0.6f, baseY + thickness + 1.0f)
+                close()
+            }, shadePaint)
+        }
+
+        drawCurvedCornice(-36.2f, 36.2f, -14.0f, 1.8f)
+        drawCurvedCornice(-35.8f, 35.4f, -24.8f, 1.8f)
+        drawCurvedCornice(-35.4f, 19.4f, -35.6f, 1.8f)
+        drawCurvedCornice(-35.6f, 9.2f, -45.2f, 2.0f)
+
+        // Subtle top travertine rim catchlight
+        canvas.drawPath(Path().apply {
+            moveTo(-34.6f, -44.8f)
+            quadTo(-14.0f, -47.0f, 8.2f, -45.4f)
+        }, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(if (isDarkMode) 92 else 112, 255, 251, 242)
+            style = Paint.Style.STROKE
+            strokeWidth = 0.75f
+            strokeCap = Paint.Cap.ROUND
+        })
     }
 
     private fun withAlpha(color: Int, alpha: Int): Int =

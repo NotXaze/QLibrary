@@ -14,45 +14,51 @@ enum class ShelfBookendStyle(
     POTTED_PLANT(
         label = "Plante en pot",
         shortLabel = "Plante",
-        weightUnits = 3
+        weightUnits = 4
     ),
     MANDRAKE(
         label = "Mandragore",
         shortLabel = "Mandragore",
-        weightUnits = 3,
+        weightUnits = 4,
         variantOf = POTTED_PLANT
     ),
     ANTIQUE_COLUMN(
         label = "Colonne antique",
         shortLabel = "Colonne",
-        weightUnits = 3
+        weightUnits = 4
     ),
     BARAD_DUR(
         label = "Barad-dûr",
         shortLabel = "Barad-dûr",
-        weightUnits = 3,
+        weightUnits = 4,
         variantOf = ANTIQUE_COLUMN
     ),
     ATREIDES_BULL(
         label = "Taureau de Salusa",
         shortLabel = "Atréides",
-        weightUnits = 4,
+        weightUnits = 5,
         variantOf = ANTIQUE_COLUMN
     ),
     AMETHYST_GEODE(
         label = "Géode d'améthyste",
         shortLabel = "Géode",
-        weightUnits = 3
+        weightUnits = 4
+    ),
+    COLOSSEUM(
+        label = "Colisée de Rome",
+        shortLabel = "Colisée",
+        weightUnits = 6,
+        variantOf = AMETHYST_GEODE
     ),
     WORLD_GLOBE(
         label = "Globe terrestre",
         shortLabel = "Globe",
-        weightUnits = 4
+        weightUnits = 5
     ),
     DEATH_STAR_GLOBE(
         label = "Globe Étoile Noire",
         shortLabel = "Étoile Noire",
-        weightUnits = 4,
+        weightUnits = 5,
         variantOf = WORLD_GLOBE
     );
 
