@@ -31,15 +31,15 @@
             android:layout_marginBottom="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="6dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="4dp"
-            android:paddingBottom="3dp">
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="5dp"
+            android:paddingBottom="4dp">
 
             <ImageView
                 android:id="@+id/widget_shelf_dot"
-                android:layout_width="12dp"
-                android:layout_height="12dp"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
                 android:layout_marginEnd="7dp"
                 android:contentDescription="@null"
                 android:scaleType="fitCenter" />
@@ -50,36 +50,40 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:fontFamily="serif"
+                android:letterSpacing="0.01"
                 android:maxLines="1"
                 android:text="@string/widget_shelf_default_title"
                 android:textColor="@color/widget_on_surface"
-                android:textSize="13sp"
+                android:textSize="13.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/widget_shelf_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="7dp"
                 android:background="@drawable/bg_widget_pill_dynamic"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.02"
                 android:maxLines="1"
-                android:paddingStart="8dp"
+                android:paddingStart="7dp"
                 android:paddingTop="2dp"
-                android:paddingEnd="8dp"
+                android:paddingEnd="7dp"
                 android:paddingBottom="2dp"
                 android:text="@string/widget_shelf_default_count"
                 android:textColor="@color/widget_on_secondary_container"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textSize="10sp" />
 
             <ImageView
                 android:id="@+id/widget_shelf_config_btn"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:layout_marginStart="4dp"
+                android:alpha="0.78"
                 android:contentDescription="@string/widget_shelf_configure_cd"
-                android:padding="4dp"
+                android:padding="4.5dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_widget_tune"
                 android:tint="@color/widget_on_surface_variant" />
@@ -112,14 +116,16 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
+                    android:fontFamily="serif"
                     android:gravity="center"
-                    android:paddingStart="12dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="6dp"
+                    android:paddingStart="14dp"
+                    android:paddingTop="7dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="7dp"
                     android:text="@string/widget_shelf_empty_add"
                     android:textColor="@color/widget_on_surface_variant"
                     android:textSize="12sp"
+                    android:textStyle="italic"
                     android:visibility="gone" />
             </FrameLayout>
 
@@ -178,6 +184,32 @@
 
             <ImageView
                 android:id="@+id/widget_plank_row_3"
+                android:layout_width="match_parent"
+                android:layout_height="14dp"
+                android:contentDescription="@null"
+                android:scaleType="fitXY" />
+        </LinearLayout>
+
+        <!-- Row 4 (visible on very tall bookcase widgets) -->
+        <LinearLayout
+            android:id="@+id/widget_row_4"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/widget_spines_row_4"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp" />
+
+            <ImageView
+                android:id="@+id/widget_plank_row_4"
                 android:layout_width="match_parent"
                 android:layout_height="14dp"
                 android:contentDescription="@null"

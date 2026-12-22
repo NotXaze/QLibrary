@@ -36,8 +36,19 @@ data class ShelfWidgetConfig(
     val shelfId: Long = ShelfWidgetPreferences.NO_SHELF,
     val woodFinish: ShelfWoodFinish = ShelfWoodFinish.OAK,
     val backdrop: ShelfWidgetBackdrop = ShelfWidgetBackdrop.BOOKCASE,
-    val showHeader: Boolean = true
-)
+    val showHeader: Boolean = true,
+    val advancedMode: Boolean = false,
+    val bookends: List<WidgetBookendPlacement> = emptyList(),
+    val customBookOrder: List<Long> = emptyList()
+) {
+    /** Bookends effectively applied at render time (empty outside advanced mode). */
+    val effectiveBookends: List<WidgetBookendPlacement>
+        get() = if (advancedMode) bookends else emptyList()
+
+    /** Custom virtual-shelf book order effectively applied at render time (empty outside advanced mode). */
+    val effectiveCustomBookOrder: List<Long>
+        get() = if (advancedMode) customBookOrder else emptyList()
+}
 
 object ShelfWidgetPreferences {
     private const val PREFS_NAME = "qlibrary_widget_prefs"
@@ -45,6 +56,9 @@ object ShelfWidgetPreferences {
     private const val KEY_PREFIX_WOOD = "widget_wood_finish_"
     private const val KEY_PREFIX_BACKDROP = "widget_backdrop_"
     private const val KEY_PREFIX_HEADER = "widget_show_header_"
+    private const val KEY_PREFIX_ADVANCED = "widget_advanced_mode_"
+    private const val KEY_PREFIX_BOOKENDS = "widget_bookends_"
+    private const val KEY_PREFIX_BOOK_ORDER = "widget_book_order_"
 
     const val NO_SHELF = -1L
     const val TO_READ_SHELF_ID = -2L
@@ -68,16 +82,36 @@ object ShelfWidgetPreferences {
             .putString(KEY_PREFIX_WOOD + appWidgetId, config.woodFinish.name)
             .putString(KEY_PREFIX_BACKDROP + appWidgetId, config.backdrop.name)
             .putBoolean(KEY_PREFIX_HEADER + appWidgetId, config.showHeader)
+            .putBoolean(KEY_PREFIX_ADVANCED + appWidgetId, config.advancedMode)
+            .putString(
+                KEY_PREFIX_BOOKENDS + appWidgetId,
+                WidgetBookendCodec.encodePlacements(config.bookends)
+            )
+            .putString(
+                KEY_PREFIX_BOOK_ORDER + appWidgetId,
+                WidgetBookendCodec.encodeBookOrder(config.customBookOrder)
+            )
             .apply()
     }
 
     fun getConfig(context: Context, appWidgetId: Int): ShelfWidgetConfig {
         val p = prefs(context)
+        val bookends = WidgetBookendCodec.decodePlacements(p.getString(KEY_PREFIX_BOOKENDS + appWidgetId, null))
+        val customBookOrder = WidgetBookendCodec.decodeBookOrder(p.getString(KEY_PREFIX_BOOK_ORDER + appWidgetId, null))
+        val advancedKey = KEY_PREFIX_ADVANCED + appWidgetId
+        val advancedMode = if (p.contains(advancedKey)) {
+            p.getBoolean(advancedKey, false)
+        } else {
+            bookends.isNotEmpty() || customBookOrder.isNotEmpty()
+        }
         return ShelfWidgetConfig(
             shelfId = p.getLong(KEY_PREFIX_SHELF + appWidgetId, NO_SHELF),
             woodFinish = ShelfWoodFinish.fromName(p.getString(KEY_PREFIX_WOOD + appWidgetId, null)),
             backdrop = ShelfWidgetBackdrop.fromName(p.getString(KEY_PREFIX_BACKDROP + appWidgetId, null)),
-            showHeader = p.getBoolean(KEY_PREFIX_HEADER + appWidgetId, true)
+            showHeader = p.getBoolean(KEY_PREFIX_HEADER + appWidgetId, true),
+            advancedMode = advancedMode,
+            bookends = bookends,
+            customBookOrder = customBookOrder
         )
     }
 
@@ -87,6 +121,9 @@ object ShelfWidgetPreferences {
             .remove(KEY_PREFIX_WOOD + appWidgetId)
             .remove(KEY_PREFIX_BACKDROP + appWidgetId)
             .remove(KEY_PREFIX_HEADER + appWidgetId)
+            .remove(KEY_PREFIX_ADVANCED + appWidgetId)
+            .remove(KEY_PREFIX_BOOKENDS + appWidgetId)
+            .remove(KEY_PREFIX_BOOK_ORDER + appWidgetId)
             .apply()
     }
 }

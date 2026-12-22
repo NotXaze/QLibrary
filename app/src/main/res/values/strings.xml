@@ -2,6 +2,4 @@
     <string name="app_name">QLibrary</string>
     <string name="widget_shelf_name">Étagère QLibrary</string>
     <string name="widget_shelf_description">Affiche les tranches des livres d\'une étagère sur l\'écran d\'accueil.</string>
-    <string name="widget_read_stack_name">Pile de lectures QLibrary (1x6)</string>
-    <string name="widget_read_stack_description">Empile les livres lus ce mois-ci, cette année ou à lire sur l\'écran d\'accueil.</string>
 </resources>

@@ -54,28 +54,6 @@
                 android:resource="@xml/shelf_widget_info" />
         </receiver>
 
-        <activity
-            android:name=".widget.ReadStackWidgetConfigActivity"
-            android:exported="true"
-            android:label="@string/widget_read_stack_name"
-            android:theme="@style/Theme.QLibrary">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
-            </intent-filter>
-        </activity>
-
-        <receiver
-            android:name=".widget.ReadStackWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_read_stack_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/read_stack_widget_info" />
-        </receiver>
-
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

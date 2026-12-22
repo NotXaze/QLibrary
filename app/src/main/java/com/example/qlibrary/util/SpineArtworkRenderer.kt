@@ -13,8 +13,8 @@ import android.text.TextUtils
 import java.util.Locale
 
 /**
- * Unified high-craft renderer for book spines shared across Compose previews,
- * the vertical Shelf widget, and the horizontal Read Stack widget.
+ * Unified high-craft renderer for book spines shared across Compose previews
+ * and the vertical Shelf widget.
  */
 object SpineArtworkRenderer {
 
@@ -74,9 +74,9 @@ object SpineArtworkRenderer {
 
         // 5. Crisp inner rim edge so neighboring books of similar hue remain clearly separated
         val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(34, 0, 0, 0)
+            color = Color.argb(26, 20, 15, 10)
             this.style = Paint.Style.STROKE
-            strokeWidth = 1.5f
+            strokeWidth = 1.0f
         }
         canvas.drawRoundRect(
             RectF(rect.left + 0.5f, rect.top + 0.5f, rect.right - 0.5f, rect.bottom - 0.5f),
@@ -85,42 +85,6 @@ object SpineArtworkRenderer {
             rimPaint
         )
 
-        canvas.restore()
-    }
-
-    /**
-     * Renders a horizontal book spine (book lying flat on a stack) by drawing the vertical
-     * spine rotated +90° clockwise so the cylindrical highlight sits along the top edge and
-     * the title reads left-to-right naturally.
-     */
-    fun drawHorizontalSpine(
-        canvas: Canvas,
-        rect: RectF,
-        title: String,
-        primaryColor: Int,
-        secondaryColor: Int,
-        style: SpineStyle,
-        cornerRadiusPx: Float = (rect.height() * 0.16f).coerceIn(3f, 8f)
-    ) {
-        val w = rect.width()
-        val h = rect.height()
-        if (w <= 1f || h <= 1f) return
-
-        canvas.save()
-        canvas.translate(rect.centerX(), rect.centerY())
-        canvas.rotate(90f)
-        val verticalRect = RectF(-h / 2f, -w / 2f, h / 2f, w / 2f)
-        drawVerticalSpine(
-            canvas = canvas,
-            rect = verticalRect,
-            title = title,
-            primaryColor = primaryColor,
-            secondaryColor = secondaryColor,
-            style = style,
-            cornerRadiusPx = cornerRadiusPx,
-            volumeNumber = null,
-            showVolumeBadge = false
-        )
         canvas.restore()
     }
 
@@ -145,7 +109,7 @@ object SpineArtworkRenderer {
             this.style = Paint.Style.FILL
         }
         val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(72, 0, 0, 0)
+            color = Color.argb(48, 18, 12, 8)
             this.style = Paint.Style.FILL
         }
         val hairline = (w * 0.032f).coerceIn(1f, 2.2f)
@@ -181,19 +145,19 @@ object SpineArtworkRenderer {
                 val nerfPositions = floatArrayOf(0.075f, 0.155f, 0.755f, 0.835f, 0.915f)
                 val nerfH = (h * 0.020f).coerceIn(2.2f, 5.2f)
                 val ridgeLight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.argb(62, 255, 255, 255)
+                    color = Color.argb(38, 255, 250, 240)
                 }
                 val ridgeDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.argb(105, 0, 0, 0)
+                    color = Color.argb(68, 16, 10, 6)
                 }
                 for (frac in nerfPositions) {
                     val y = rect.top + h * frac
                     // Raised highlight on upper lip
-                    canvas.drawRect(rect.left, y - nerfH * 0.55f, rect.right, y - nerfH * 0.15f, ridgeLight)
+                    canvas.drawRect(rect.left, y - nerfH * 0.50f, rect.right, y - nerfH * 0.14f, ridgeLight)
                     // Gold/accent fillet across the crest of the rib
-                    canvas.drawRect(rect.left, y - nerfH * 0.20f, rect.right, y + nerfH * 0.25f, accentPaint)
+                    canvas.drawRect(rect.left, y - nerfH * 0.18f, rect.right, y + nerfH * 0.24f, accentPaint)
                     // Cast shadow directly beneath the rib
-                    canvas.drawRect(rect.left, y + nerfH * 0.25f, rect.right, y + nerfH * 0.85f, ridgeDark)
+                    canvas.drawRect(rect.left, y + nerfH * 0.24f, rect.right, y + nerfH * 0.78f, ridgeDark)
                 }
 
                 // Recessed title cartouche ("pièce de titre") between ribs 2 and 3
@@ -205,13 +169,13 @@ object SpineArtworkRenderer {
                     rect.top + h * 0.72f
                 )
                 val panelFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.argb(46, 0, 0, 0)
+                    color = Color.argb(34, 14, 10, 6)
                     this.style = Paint.Style.FILL
                 }
                 val panelStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = withAlpha(secondaryColor, 185)
+                    color = withAlpha(secondaryColor, 178)
                     this.style = Paint.Style.STROKE
-                    strokeWidth = hairline.coerceIn(1f, 2f)
+                    strokeWidth = hairline.coerceIn(0.9f, 1.8f)
                 }
                 canvas.drawRoundRect(panelRect, 2f, 2f, panelFill)
                 canvas.drawRoundRect(panelRect, 2f, 2f, panelStroke)
@@ -316,14 +280,18 @@ object SpineArtworkRenderer {
                 )
                 val plateRadius = (w * 0.06f).coerceIn(1.5f, 3.5f)
 
-                // Subtle drop shadow under the paper plate
+                // Tight paper-thickness edge shadow under the pasted bookplate
                 val plateShadow = RectF(
-                    plateRect.left + 1.2f,
-                    plateRect.top + 1.5f,
-                    plateRect.right + 1.2f,
-                    plateRect.bottom + 1.5f
+                    plateRect.left + 0.6f,
+                    plateRect.top + 0.9f,
+                    plateRect.right + 0.6f,
+                    plateRect.bottom + 0.9f
                 )
-                canvas.drawRoundRect(plateShadow, plateRadius, plateRadius, shadowPaint)
+                val plateShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.argb(38, 18, 12, 8)
+                    this.style = Paint.Style.FILL
+                }
+                canvas.drawRoundRect(plateShadow, plateRadius, plateRadius, plateShadowPaint)
 
                 val platePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = withAlpha(secondaryColor, 246)
@@ -449,38 +417,38 @@ object SpineArtworkRenderer {
     }
 
     private fun drawBindingLighting(canvas: Canvas, rect: RectF) {
-        // Horizontal cylindrical shading + realistic left/right binding hinge grooves (mors)
+        // Matte bookbinding curvature with restrained cloth/leather hinge grooves (mors)
         val horizontalPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
                 rect.left, 0f, rect.right, 0f,
                 intArrayOf(
-                    Color.argb(82, 0, 0, 0),
-                    Color.argb(18, 0, 0, 0),
-                    Color.argb(54, 0, 0, 0),
-                    Color.argb(46, 255, 255, 255),
-                    Color.argb(28, 255, 255, 255),
-                    Color.argb(0, 255, 255, 255),
-                    Color.argb(34, 0, 0, 0),
-                    Color.argb(16, 255, 255, 255),
-                    Color.argb(92, 0, 0, 0)
+                    Color.argb(58, 16, 12, 8),
+                    Color.argb(12, 16, 12, 8),
+                    Color.argb(36, 16, 12, 8),
+                    Color.argb(26, 255, 250, 242),
+                    Color.argb(18, 255, 250, 242),
+                    Color.argb(0, 255, 250, 242),
+                    Color.argb(26, 16, 12, 8),
+                    Color.argb(10, 255, 250, 242),
+                    Color.argb(66, 16, 12, 8)
                 ),
-                floatArrayOf(0f, 0.07f, 0.105f, 0.135f, 0.28f, 0.58f, 0.865f, 0.895f, 1f),
+                floatArrayOf(0f, 0.065f, 0.095f, 0.135f, 0.30f, 0.58f, 0.875f, 0.905f, 1f),
                 Shader.TileMode.CLAMP
             )
         }
         canvas.drawRect(rect, horizontalPaint)
 
-        // Subtle headcap specular highlight & tailcap grounding shadow
+        // Subtle matte headcap bevel & gentle tailcap shade (avoids doubling up with plank contact shadow)
         val verticalPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
                 0f, rect.top, 0f, rect.bottom,
                 intArrayOf(
-                    Color.argb(42, 255, 255, 255),
-                    Color.argb(0, 255, 255, 255),
-                    Color.argb(0, 0, 0, 0),
-                    Color.argb(58, 0, 0, 0)
+                    Color.argb(28, 255, 250, 242),
+                    Color.argb(0, 255, 250, 242),
+                    Color.argb(0, 16, 12, 8),
+                    Color.argb(34, 16, 12, 8)
                 ),
-                floatArrayOf(0f, 0.035f, 0.955f, 1f),
+                floatArrayOf(0f, 0.032f, 0.96f, 1f),
                 Shader.TileMode.CLAMP
             )
         }
@@ -580,12 +548,12 @@ object SpineArtworkRenderer {
         canvas.save()
         canvas.translate(titleX, titleY)
         canvas.rotate(-90f)
-        // Subtle crisp text shadow on wider non-inverted spines to improve readability
+        // Subtle letterpress deboss shadow on wider non-inverted spines for legibility
         if (w >= 26f && style != SpineStyle.LABEL_PLATE) {
             val shadowTextPaint = TextPaint(textPaint).apply {
-                color = Color.argb(46, 0, 0, 0)
+                color = Color.argb(32, 16, 12, 8)
             }
-            canvas.drawText(ellipsized, 0f, textBaselineOffset + 1f, shadowTextPaint)
+            canvas.drawText(ellipsized, 0f, textBaselineOffset + 0.85f, shadowTextPaint)
         }
         canvas.drawText(ellipsized, 0f, textBaselineOffset, textPaint)
         canvas.restore()

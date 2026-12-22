@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import com.example.qlibrary.data.local.entity.Book
@@ -13,6 +14,8 @@ import com.example.qlibrary.data.local.entity.ReadingStatus
 import com.example.qlibrary.util.SpineArtworkRenderer
 import com.example.qlibrary.util.SpineColorExtractor
 import com.example.qlibrary.util.SpineStyle
+import kotlin.math.asin
+import kotlin.math.cos
 import kotlin.math.sin
 
 /**
@@ -34,7 +37,8 @@ object ShelfWidgetRenderer {
         val topBevel: Int,
         val frontTop: Int,
         val frontBottom: Int,
-        val grainColor: Int,
+        val grainDark: Int,
+        val grainLight: Int,
         val highlightEdge: Int,
         val frameOuter: Int,
         val frameInner: Int,
@@ -42,7 +46,9 @@ object ShelfWidgetRenderer {
         val alcoveLightBottom: Int,
         val alcoveDarkTop: Int,
         val alcoveDarkBottom: Int,
-        val isDynamicTonal: Boolean = false
+        val shadowTint: Int,
+        val isDynamicTonal: Boolean = false,
+        val isMineral: Boolean = false
     )
 
     private fun paletteFor(
@@ -56,90 +62,101 @@ object ShelfWidgetRenderer {
                 topBevel = resolved.topBevel,
                 frontTop = resolved.frontTop,
                 frontBottom = resolved.frontBottom,
-                grainColor = Color.argb(if (isDarkMode) 26 else 22, 255, 255, 255),
-                highlightEdge = Color.argb(if (isDarkMode) 68 else 120, 255, 255, 255),
+                grainDark = Color.argb(if (isDarkMode) 22 else 16, 0, 0, 0),
+                grainLight = Color.argb(if (isDarkMode) 20 else 28, 255, 255, 255),
+                highlightEdge = Color.argb(if (isDarkMode) 42 else 66, 255, 255, 255),
                 frameOuter = resolved.frameOuter,
                 frameInner = resolved.frameInner,
                 alcoveLightTop = resolved.alcoveTop,
                 alcoveLightBottom = resolved.alcoveBottom,
                 alcoveDarkTop = resolved.alcoveTop,
                 alcoveDarkBottom = resolved.alcoveBottom,
+                shadowTint = Color.rgb(18, 15, 14),
                 isDynamicTonal = true
             )
         }
         ShelfWoodFinish.OAK -> WoodPalette(
-            topBevel = if (isDarkMode) Color.parseColor("#8A623F") else Color.parseColor("#CE9F72"),
-            frontTop = if (isDarkMode) Color.parseColor("#734F31") else Color.parseColor("#B68559"),
-            frontBottom = if (isDarkMode) Color.parseColor("#4D331E") else Color.parseColor("#8A5E3B"),
-            grainColor = Color.argb(if (isDarkMode) 48 else 38, 45, 24, 10),
-            highlightEdge = Color.argb(if (isDarkMode) 56 else 92, 255, 236, 210),
-            frameOuter = if (isDarkMode) Color.parseColor("#5C3D26") else Color.parseColor("#A3764D"),
-            frameInner = if (isDarkMode) Color.parseColor("#3D2717") else Color.parseColor("#7D5635"),
-            alcoveLightTop = Color.parseColor("#F4ECE1"),
-            alcoveLightBottom = Color.parseColor("#E8DDD0"),
-            alcoveDarkTop = Color.parseColor("#261E19"),
-            alcoveDarkBottom = Color.parseColor("#1B1511")
+            topBevel = if (isDarkMode) Color.parseColor("#806348") else Color.parseColor("#C9AA86"),
+            frontTop = if (isDarkMode) Color.parseColor("#6A5038") else Color.parseColor("#B3916C"),
+            frontBottom = if (isDarkMode) Color.parseColor("#4B3725") else Color.parseColor("#8C6D4B"),
+            grainDark = Color.argb(if (isDarkMode) 46 else 36, 48, 28, 14),
+            grainLight = Color.argb(if (isDarkMode) 22 else 28, 242, 224, 198),
+            highlightEdge = Color.argb(if (isDarkMode) 38 else 58, 246, 232, 212),
+            frameOuter = if (isDarkMode) Color.parseColor("#5B442F") else Color.parseColor("#A38460"),
+            frameInner = if (isDarkMode) Color.parseColor("#3B2B1C") else Color.parseColor("#7A5E40"),
+            alcoveLightTop = Color.parseColor("#F5EFE7"),
+            alcoveLightBottom = Color.parseColor("#EAE1D5"),
+            alcoveDarkTop = Color.parseColor("#231D18"),
+            alcoveDarkBottom = Color.parseColor("#181310"),
+            shadowTint = Color.rgb(26, 17, 10)
         )
         ShelfWoodFinish.WALNUT -> WoodPalette(
-            topBevel = if (isDarkMode) Color.parseColor("#634432") else Color.parseColor("#7A5640"),
-            frontTop = if (isDarkMode) Color.parseColor("#4F3425") else Color.parseColor("#61412F"),
-            frontBottom = if (isDarkMode) Color.parseColor("#2E1D14") else Color.parseColor("#3E281C"),
-            grainColor = Color.argb(56, 20, 10, 5),
-            highlightEdge = Color.argb(60, 235, 205, 175),
-            frameOuter = if (isDarkMode) Color.parseColor("#3E281C") else Color.parseColor("#543728"),
-            frameInner = if (isDarkMode) Color.parseColor("#26170F") else Color.parseColor("#362217"),
-            alcoveLightTop = Color.parseColor("#EFE6DC"),
-            alcoveLightBottom = Color.parseColor("#DFD3C6"),
-            alcoveDarkTop = Color.parseColor("#1E1714"),
-            alcoveDarkBottom = Color.parseColor("#140F0D")
+            topBevel = if (isDarkMode) Color.parseColor("#5C473A") else Color.parseColor("#755C4C"),
+            frontTop = if (isDarkMode) Color.parseColor("#49372C") else Color.parseColor("#5D4638"),
+            frontBottom = if (isDarkMode) Color.parseColor("#2F221A") else Color.parseColor("#3F2E24"),
+            grainDark = Color.argb(if (isDarkMode) 52 else 46, 18, 10, 6),
+            grainLight = Color.argb(if (isDarkMode) 20 else 24, 198, 168, 142),
+            highlightEdge = Color.argb(if (isDarkMode) 34 else 48, 228, 206, 186),
+            frameOuter = if (isDarkMode) Color.parseColor("#3E2F26") else Color.parseColor("#533F32"),
+            frameInner = if (isDarkMode) Color.parseColor("#261C16") else Color.parseColor("#35271E"),
+            alcoveLightTop = Color.parseColor("#F1EAE2"),
+            alcoveLightBottom = Color.parseColor("#E4DBD0"),
+            alcoveDarkTop = Color.parseColor("#1D1714"),
+            alcoveDarkBottom = Color.parseColor("#130F0D"),
+            shadowTint = Color.rgb(18, 12, 8)
         )
         ShelfWoodFinish.BIRCH -> WoodPalette(
-            topBevel = if (isDarkMode) Color.parseColor("#B69C7B") else Color.parseColor("#EED9BC"),
-            frontTop = if (isDarkMode) Color.parseColor("#9C8263") else Color.parseColor("#DEC39E"),
-            frontBottom = if (isDarkMode) Color.parseColor("#786147") else Color.parseColor("#BFA17B"),
-            grainColor = Color.argb(30, 110, 82, 48),
-            highlightEdge = Color.argb(115, 255, 250, 240),
-            frameOuter = if (isDarkMode) Color.parseColor("#8A7255") else Color.parseColor("#CEB08A"),
-            frameInner = if (isDarkMode) Color.parseColor("#66523C") else Color.parseColor("#A88B66"),
-            alcoveLightTop = Color.parseColor("#FAF6F0"),
-            alcoveLightBottom = Color.parseColor("#F0E9DF"),
-            alcoveDarkTop = Color.parseColor("#282420"),
-            alcoveDarkBottom = Color.parseColor("#1E1B18")
+            topBevel = if (isDarkMode) Color.parseColor("#A69178") else Color.parseColor("#E6D7C1"),
+            frontTop = if (isDarkMode) Color.parseColor("#907C64") else Color.parseColor("#D7C4A8"),
+            frontBottom = if (isDarkMode) Color.parseColor("#705E4A") else Color.parseColor("#BBA486"),
+            grainDark = Color.argb(if (isDarkMode) 34 else 28, 96, 74, 48),
+            grainLight = Color.argb(if (isDarkMode) 22 else 34, 252, 246, 236),
+            highlightEdge = Color.argb(if (isDarkMode) 42 else 68, 255, 249, 240),
+            frameOuter = if (isDarkMode) Color.parseColor("#806D57") else Color.parseColor("#CBB699"),
+            frameInner = if (isDarkMode) Color.parseColor("#5E4F3D") else Color.parseColor("#A48F72"),
+            alcoveLightTop = Color.parseColor("#FAF7F2"),
+            alcoveLightBottom = Color.parseColor("#F0EBE3"),
+            alcoveDarkTop = Color.parseColor("#26231F"),
+            alcoveDarkBottom = Color.parseColor("#1B1815"),
+            shadowTint = Color.rgb(32, 25, 18)
         )
         ShelfWoodFinish.SLATE -> WoodPalette(
-            topBevel = if (isDarkMode) Color.parseColor("#5C6573") else Color.parseColor("#737D8C"),
-            frontTop = if (isDarkMode) Color.parseColor("#474F5B") else Color.parseColor("#5B6472"),
-            frontBottom = if (isDarkMode) Color.parseColor("#2D333C") else Color.parseColor("#3D444F"),
-            grainColor = Color.argb(32, 15, 20, 28),
-            highlightEdge = Color.argb(66, 225, 234, 246),
-            frameOuter = if (isDarkMode) Color.parseColor("#3A414C") else Color.parseColor("#4F5764"),
-            frameInner = if (isDarkMode) Color.parseColor("#242930") else Color.parseColor("#353C46"),
-            alcoveLightTop = Color.parseColor("#EFF2F6"),
-            alcoveLightBottom = Color.parseColor("#E2E7EE"),
-            alcoveDarkTop = Color.parseColor("#1D2128"),
-            alcoveDarkBottom = Color.parseColor("#15181E")
+            topBevel = if (isDarkMode) Color.parseColor("#565D66") else Color.parseColor("#6D747E"),
+            frontTop = if (isDarkMode) Color.parseColor("#444A52") else Color.parseColor("#575E68"),
+            frontBottom = if (isDarkMode) Color.parseColor("#2E333A") else Color.parseColor("#3E444C"),
+            grainDark = Color.argb(if (isDarkMode) 34 else 28, 16, 20, 26),
+            grainLight = Color.argb(if (isDarkMode) 20 else 26, 214, 222, 232),
+            highlightEdge = Color.argb(if (isDarkMode) 36 else 50, 222, 229, 238),
+            frameOuter = if (isDarkMode) Color.parseColor("#3B4149") else Color.parseColor("#505760"),
+            frameInner = if (isDarkMode) Color.parseColor("#252930") else Color.parseColor("#363B42"),
+            alcoveLightTop = Color.parseColor("#F0F2F5"),
+            alcoveLightBottom = Color.parseColor("#E3E7EC"),
+            alcoveDarkTop = Color.parseColor("#1C1F24"),
+            alcoveDarkBottom = Color.parseColor("#14171B"),
+            shadowTint = Color.rgb(14, 17, 22),
+            isMineral = true
         )
     }
 
     private fun defaultDynamicColors(isDarkMode: Boolean): DynamicShelfColors = if (isDarkMode) {
         DynamicShelfColors(
-            topBevel = Color.parseColor("#795D4F"),
-            frontTop = Color.parseColor("#5E463A"),
-            frontBottom = Color.parseColor("#423027"),
-            frameOuter = Color.parseColor("#6F3B22"),
-            frameInner = Color.parseColor("#4A2513"),
-            alcoveTop = Color.parseColor("#221915"),
-            alcoveBottom = Color.parseColor("#17110E")
+            topBevel = Color.parseColor("#735C4F"),
+            frontTop = Color.parseColor("#5A463B"),
+            frontBottom = Color.parseColor("#3F3028"),
+            frameOuter = Color.parseColor("#614334"),
+            frameInner = Color.parseColor("#422B20"),
+            alcoveTop = Color.parseColor("#211A17"),
+            alcoveBottom = Color.parseColor("#171210")
         )
     } else {
         DynamicShelfColors(
-            topBevel = Color.parseColor("#DFC1B2"),
-            frontTop = Color.parseColor("#C7A08D"),
-            frontBottom = Color.parseColor("#99725F"),
-            frameOuter = Color.parseColor("#C28B70"),
-            frameInner = Color.parseColor("#8B5A42"),
-            alcoveTop = Color.parseColor("#FFF8F5"),
-            alcoveBottom = Color.parseColor("#F3E7E0")
+            topBevel = Color.parseColor("#DAC4B6"),
+            frontTop = Color.parseColor("#C2A493"),
+            frontBottom = Color.parseColor("#977867"),
+            frameOuter = Color.parseColor("#B8917B"),
+            frameInner = Color.parseColor("#876450"),
+            alcoveTop = Color.parseColor("#FAF6F1"),
+            alcoveBottom = Color.parseColor("#EFE7DF")
         )
     }
 
@@ -159,8 +176,8 @@ object ShelfWidgetRenderer {
         val canvas = Canvas(bitmap)
 
         val palette = paletteFor(woodFinish, isDarkMode, dynamicColors)
-        val outerRadius = (minOf(w, h) * 0.09f).coerceIn(16f, 38f)
-        val frameThickness = (w * 0.018f).coerceIn(6f, 14f)
+        val outerRadius = (minOf(w, h) * 0.085f).coerceIn(16f, 34f)
+        val frameThickness = (w * 0.019f).coerceIn(6f, 13f)
         val outerRect = RectF(0f, 0f, w.toFloat(), h.toFloat())
         val innerRect = RectF(
             frameThickness,
@@ -168,18 +185,54 @@ object ShelfWidgetRenderer {
             w - frameThickness,
             h - frameThickness
         )
-        val innerRadius = (outerRadius - frameThickness * 0.55f).coerceAtLeast(10f)
+        val innerRadius = (outerRadius - frameThickness * 0.60f).coerceAtLeast(9f)
 
-        // Outer bookcase frame
+        val outerClip = Path().apply {
+            addRoundRect(outerRect, outerRadius, outerRadius, Path.Direction.CW)
+        }
+
+        // Outer cabinet carcass with natural overhead light graduation
+        canvas.save()
+        canvas.clipPath(outerClip)
+
         val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
-                0f, 0f, w.toFloat(), h.toFloat(),
-                palette.frameOuter,
-                palette.frameInner,
+                0f, 0f, 0f, h.toFloat(),
+                intArrayOf(
+                    lighten(palette.frameOuter, 0.06f),
+                    palette.frameOuter,
+                    palette.frameInner
+                ),
+                floatArrayOf(0f, 0.22f, 1f),
                 Shader.TileMode.CLAMP
             )
         }
-        canvas.drawRoundRect(outerRect, outerRadius, outerRadius, framePaint)
+        canvas.drawRect(outerRect, framePaint)
+
+        // Subtle vertical timber/stone grain along the side stiles
+        if (!palette.isDynamicTonal) {
+            val stileGrain = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = withAlpha(palette.grainDark, (Color.alpha(palette.grainDark) * 0.55f).toInt())
+                style = Paint.Style.STROKE
+                strokeWidth = 0.9f
+            }
+            val leftStileX = frameThickness * 0.42f
+            val rightStileX = w - frameThickness * 0.48f
+            canvas.drawLine(leftStileX, outerRadius * 0.4f, leftStileX, h - outerRadius * 0.4f, stileGrain)
+            canvas.drawLine(rightStileX, outerRadius * 0.4f, rightStileX, h - outerRadius * 0.4f, stileGrain)
+        }
+
+        // Subtle mitered cabinet corner joinery hairlines (barely perceptible craft cue)
+        val joinPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = withAlpha(palette.shadowTint, if (isDarkMode) 44 else 26)
+            style = Paint.Style.STROKE
+            strokeWidth = 0.85f
+        }
+        val miterOffset = frameThickness * 1.15f
+        canvas.drawLine(outerRadius * 0.28f, outerRadius * 0.28f, miterOffset, miterOffset, joinPaint)
+        canvas.drawLine(w - outerRadius * 0.28f, outerRadius * 0.28f, w - miterOffset, miterOffset, joinPaint)
+        canvas.drawLine(outerRadius * 0.28f, h - outerRadius * 0.28f, miterOffset, h - miterOffset, joinPaint)
+        canvas.drawLine(w - outerRadius * 0.28f, h - outerRadius * 0.28f, w - miterOffset, h - miterOffset, joinPaint)
 
         // Recessed interior back wall
         val alcoveTop = if (isDarkMode) palette.alcoveDarkTop else palette.alcoveLightTop
@@ -199,16 +252,20 @@ object ShelfWidgetRenderer {
         canvas.clipPath(innerClip)
         canvas.drawRect(innerRect, alcovePaint)
 
-        // Soft interior ambient depth shadows along the cabinet walls
-        val sideShadowW = (w * 0.045f).coerceIn(10f, 32f)
-        val topShadowH = (h * 0.07f).coerceIn(10f, 30f)
+        // Soft warm-tinted interior ambient occlusion with smooth quadratic falloff
+        val sideShadowW = (w * 0.052f).coerceIn(12f, 34f)
+        val topShadowH = (h * 0.085f).coerceIn(12f, 34f)
+        val bottomShadowH = (h * 0.045f).coerceIn(6f, 18f)
         val maxShadowAlpha = when {
-            palette.isDynamicTonal && !isDarkMode -> 24
-            palette.isDynamicTonal && isDarkMode -> 72
-            isDarkMode -> 95
-            else -> 38
+            palette.isDynamicTonal && !isDarkMode -> 20
+            palette.isDynamicTonal && isDarkMode -> 58
+            isDarkMode -> 76
+            else -> 30
         }
+        val shadowMidAlpha = (maxShadowAlpha * 0.34f).toInt()
+        val sTint = palette.shadowTint
 
+        // Left wall recess falloff
         canvas.drawRect(
             innerRect.left,
             innerRect.top,
@@ -217,12 +274,17 @@ object ShelfWidgetRenderer {
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = LinearGradient(
                     innerRect.left, 0f, innerRect.left + sideShadowW, 0f,
-                    Color.argb(maxShadowAlpha, 0, 0, 0),
-                    Color.TRANSPARENT,
+                    intArrayOf(
+                        withAlpha(sTint, maxShadowAlpha),
+                        withAlpha(sTint, shadowMidAlpha),
+                        Color.TRANSPARENT
+                    ),
+                    floatArrayOf(0f, 0.38f, 1f),
                     Shader.TileMode.CLAMP
                 )
             }
         )
+        // Right wall recess falloff
         canvas.drawRect(
             innerRect.right - sideShadowW,
             innerRect.top,
@@ -231,12 +293,17 @@ object ShelfWidgetRenderer {
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = LinearGradient(
                     innerRect.right - sideShadowW, 0f, innerRect.right, 0f,
-                    Color.TRANSPARENT,
-                    Color.argb(maxShadowAlpha, 0, 0, 0),
+                    intArrayOf(
+                        Color.TRANSPARENT,
+                        withAlpha(sTint, shadowMidAlpha),
+                        withAlpha(sTint, maxShadowAlpha)
+                    ),
+                    floatArrayOf(0f, 0.62f, 1f),
                     Shader.TileMode.CLAMP
                 )
             }
         )
+        // Top cornice recess falloff
         canvas.drawRect(
             innerRect.left,
             innerRect.top,
@@ -245,31 +312,81 @@ object ShelfWidgetRenderer {
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = LinearGradient(
                     0f, innerRect.top, 0f, innerRect.top + topShadowH,
-                    Color.argb((maxShadowAlpha * 0.85f).toInt(), 0, 0, 0),
+                    intArrayOf(
+                        withAlpha(sTint, (maxShadowAlpha * 0.92f).toInt()),
+                        withAlpha(sTint, (shadowMidAlpha * 0.9f).toInt()),
+                        Color.TRANSPARENT
+                    ),
+                    floatArrayOf(0f, 0.42f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+        // Subtle bottom alcove vignette
+        canvas.drawRect(
+            innerRect.left,
+            innerRect.bottom - bottomShadowH,
+            innerRect.right,
+            innerRect.bottom,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    0f, innerRect.bottom - bottomShadowH, 0f, innerRect.bottom,
                     Color.TRANSPARENT,
+                    withAlpha(sTint, (maxShadowAlpha * 0.42f).toInt()),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+
+        // Crisp inner rabbet crease (dark shadow on top/sides, whisper-light catch on bottom lip)
+        canvas.drawRoundRect(
+            RectF(innerRect.left + 0.5f, innerRect.top + 0.5f, innerRect.right - 0.5f, innerRect.bottom - 0.5f),
+            innerRadius,
+            innerRadius,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 1.2f
+                shader = LinearGradient(
+                    0f, innerRect.top, 0f, innerRect.bottom,
+                    intArrayOf(
+                        withAlpha(sTint, if (isDarkMode) 96 else 44),
+                        withAlpha(sTint, if (isDarkMode) 48 else 20),
+                        withAlpha(palette.highlightEdge, if (isDarkMode) 28 else 42)
+                    ),
+                    floatArrayOf(0f, 0.78f, 1f),
                     Shader.TileMode.CLAMP
                 )
             }
         )
         canvas.restore()
 
-        // Subtle outer specular rim on the frame
+        // Restrained matte top-down cabinet edge lighting (replaces uniform specular outline)
         canvas.drawRoundRect(
-            RectF(1f, 1f, w - 1f, h - 1f),
+            RectF(0.75f, 0.75f, w - 0.75f, h - 0.75f),
             outerRadius,
             outerRadius,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = palette.highlightEdge
                 style = Paint.Style.STROKE
-                strokeWidth = 1.5f
+                strokeWidth = 1.1f
+                shader = LinearGradient(
+                    0f, 0f, 0f, h.toFloat(),
+                    intArrayOf(
+                        withAlpha(palette.highlightEdge, (Color.alpha(palette.highlightEdge) * 0.75f).toInt()),
+                        Color.TRANSPARENT,
+                        withAlpha(sTint, if (isDarkMode) 82 else 36)
+                    ),
+                    floatArrayOf(0f, 0.24f, 1f),
+                    Shader.TileMode.CLAMP
+                )
             }
         )
 
+        canvas.restore()
         return bitmap
     }
 
     /**
-     * Renders a realistic 3D shelf plank with top bevel, wood grain (or Material You satin sheen),
+     * Renders a realistic 3D shelf plank with top bevel, organic wood grain (or Material You satin sheen),
      * and drop shadow. Positioned directly underneath a row of book spines so every book rests flush.
      */
     fun renderShelfPlank(
@@ -286,21 +403,28 @@ object ShelfWidgetRenderer {
         val canvas = Canvas(bitmap)
 
         val palette = paletteFor(woodFinish, isDarkMode, dynamicColors)
-        val shadowH = (h * 0.28f).coerceIn(3f, 12f)
+        val shadowH = (h * 0.28f).coerceIn(3f, 11f)
         val plankBottom = (h - shadowH).coerceAtLeast(8f)
-        val topBevelH = (plankBottom * 0.28f).coerceIn(2.5f, 8f)
-        val radius = (plankBottom * (if (palette.isDynamicTonal) 0.28f else 0.18f)).coerceIn(2f, 6f)
+        val topBevelH = (plankBottom * 0.27f).coerceIn(2.4f, 7.5f)
+        val radius = (plankBottom * (if (palette.isDynamicTonal) 0.26f else 0.16f)).coerceIn(2f, 5.5f)
         val plankRect = RectF(0f, 0f, w.toFloat(), plankBottom)
+        val sTint = palette.shadowTint
 
-        // Drop shadow underneath the plank
-        val shadowRect = RectF(4f, plankBottom - 1f, w - 4f, h.toFloat())
+        // Soft warm-tinted drop shadow underneath the plank with smooth two-stage falloff
+        val shadowInset = (w * 0.012f).coerceIn(2f, 6f)
+        val shadowRect = RectF(shadowInset, plankBottom - 1f, w - shadowInset, h.toFloat())
+        val baseShadowAlpha = if (isDarkMode) 96 else 44
         canvas.drawRect(
             shadowRect,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = LinearGradient(
                     0f, plankBottom - 1f, 0f, h.toFloat(),
-                    Color.argb(if (isDarkMode) 125 else 60, 0, 0, 0),
-                    Color.TRANSPARENT,
+                    intArrayOf(
+                        withAlpha(sTint, baseShadowAlpha),
+                        withAlpha(sTint, (baseShadowAlpha * 0.36f).toInt()),
+                        Color.TRANSPARENT
+                    ),
+                    floatArrayOf(0f, 0.42f, 1f),
                     Shader.TileMode.CLAMP
                 )
             }
@@ -312,7 +436,7 @@ object ShelfWidgetRenderer {
         canvas.save()
         canvas.clipPath(plankClip)
 
-        // Front fascia gradient
+        // Front fascia base gradient
         canvas.drawRect(
             plankRect,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -331,79 +455,67 @@ object ShelfWidgetRenderer {
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = LinearGradient(
                     0f, 0f, 0f, topBevelH,
-                    darken(palette.topBevel, 0.12f),
+                    darken(palette.topBevel, 0.14f),
                     palette.topBevel,
                     Shader.TileMode.CLAMP
                 )
             }
         )
 
-        if (palette.isDynamicTonal) {
-            // Subtle architectural brushed satin highlight across the Material You shelf fascia
-            canvas.drawRect(
-                0f,
-                topBevelH,
-                w.toFloat(),
-                plankBottom,
-                Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    shader = LinearGradient(
-                        0f, 0f, w.toFloat(), 0f,
-                        intArrayOf(
-                            Color.TRANSPARENT,
-                            palette.grainColor,
-                            Color.TRANSPARENT,
-                            palette.grainColor,
-                            Color.TRANSPARENT
-                        ),
-                        floatArrayOf(0f, 0.25f, 0.55f, 0.78f, 1f),
-                        Shader.TileMode.CLAMP
-                    )
-                }
-            )
-        } else {
-            // Subtle deterministic horizontal wood grain lines on the front fascia
-            val grainPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = palette.grainColor
-                style = Paint.Style.STROKE
-                strokeWidth = 1.2f
-            }
-            val grainLines = 4
-            for (i in 0 until grainLines) {
-                val baseY = topBevelH + ((plankBottom - topBevelH) * (i + 0.5f) / grainLines)
-                val path = Path()
-                val phase = (rowIndex * 1.7f) + i * 2.3f
-                val amp = ((plankBottom - topBevelH) * 0.08f).coerceIn(0.6f, 1.8f)
-                path.moveTo(0f, baseY)
-                val steps = 16
-                for (s in 1..steps) {
-                    val x = (w.toFloat() * s) / steps
-                    val y = baseY + sin(phase + s * 0.65f) * amp
-                    path.lineTo(x, y)
-                }
-                canvas.drawPath(path, grainPaint)
-            }
+        when {
+            palette.isDynamicTonal -> drawDynamicSatinSheen(canvas, w.toFloat(), topBevelH, plankBottom, palette)
+            palette.isMineral -> drawSlateMineralStrata(canvas, w.toFloat(), topBevelH, plankBottom, rowIndex, palette)
+            else -> drawOrganicWoodGrain(canvas, w.toFloat(), topBevelH, plankBottom, rowIndex, palette)
         }
 
-        // Crisp front-edge lip highlight between top bevel and fascia
+        // Restrained matte front-edge chamfer catchlight (tapered softly toward anchored ends)
+        val lipH = (plankBottom * 0.065f).coerceIn(0.85f, 1.4f)
         canvas.drawRect(
             0f,
-            topBevelH - 0.8f,
+            topBevelH - lipH * 0.45f,
             w.toFloat(),
-            topBevelH + 1.1f,
+            topBevelH + lipH * 0.55f,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = palette.highlightEdge
+                shader = LinearGradient(
+                    0f, 0f, w.toFloat(), 0f,
+                    intArrayOf(
+                        Color.TRANSPARENT,
+                        palette.highlightEdge,
+                        palette.highlightEdge,
+                        Color.TRANSPARENT
+                    ),
+                    floatArrayOf(0f, 0.08f, 0.92f, 1f),
+                    Shader.TileMode.CLAMP
+                )
             }
         )
 
-        // Subtle side shading so the plank feels anchored at both ends
-        val edgeShadowW = (w * 0.05f).coerceIn(8f, 26f)
-        val endShadowAlpha = if (palette.isDynamicTonal) 42 else 65
+        // Crisp underside return shadow along the bottom edge of the fascia
+        val undersideH = (plankBottom * 0.09f).coerceIn(1f, 2.2f)
+        canvas.drawRect(
+            0f,
+            plankBottom - undersideH,
+            w.toFloat(),
+            plankBottom,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    0f, plankBottom - undersideH, 0f, plankBottom,
+                    Color.TRANSPARENT,
+                    withAlpha(sTint, if (isDarkMode) 90 else 48),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+
+        // Subtle side shading where the plank meets the cabinet side walls
+        val edgeShadowW = (w * 0.048f).coerceIn(8f, 24f)
+        val endShadowAlpha = if (palette.isDynamicTonal) 34 else 52
         canvas.drawRect(
             0f, 0f, edgeShadowW, plankBottom,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = LinearGradient(
                     0f, 0f, edgeShadowW, 0f,
-                    Color.argb(endShadowAlpha, 0, 0, 0),
+                    withAlpha(sTint, endShadowAlpha),
                     Color.TRANSPARENT,
                     Shader.TileMode.CLAMP
                 )
@@ -415,7 +527,7 @@ object ShelfWidgetRenderer {
                 shader = LinearGradient(
                     w - edgeShadowW, 0f, w.toFloat(), 0f,
                     Color.TRANSPARENT,
-                    Color.argb(endShadowAlpha, 0, 0, 0),
+                    withAlpha(sTint, endShadowAlpha),
                     Shader.TileMode.CLAMP
                 )
             }
@@ -425,8 +537,270 @@ object ShelfWidgetRenderer {
         return bitmap
     }
 
+    private fun drawDynamicSatinSheen(
+        canvas: Canvas,
+        w: Float,
+        topBevelH: Float,
+        plankBottom: Float,
+        palette: WoodPalette
+    ) {
+        // Gentle, serene anodized-matte tonal falloff across the fascia
+        canvas.drawRect(
+            0f,
+            topBevelH,
+            w,
+            plankBottom,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    0f, 0f, w, 0f,
+                    intArrayOf(
+                        palette.grainDark,
+                        Color.TRANSPARENT,
+                        palette.grainLight,
+                        Color.TRANSPARENT,
+                        palette.grainDark
+                    ),
+                    floatArrayOf(0f, 0.16f, 0.44f, 0.80f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+    }
+
+    private fun drawSlateMineralStrata(
+        canvas: Canvas,
+        w: Float,
+        topBevelH: Float,
+        plankBottom: Float,
+        rowIndex: Int,
+        palette: WoodPalette
+    ) {
+        val fasciaH = (plankBottom - topBevelH).coerceAtLeast(4f)
+        var rng = ((rowIndex + 1) * 2654435761L) xor 0x5EED17L
+        fun nextUnit(): Float {
+            rng = (rng * 6364136223846793005L + 1442695040888963407L)
+            return ((rng ushr 33) and 0x7FFFFFFFL).toFloat() / 0x7FFFFFFFL.toFloat()
+        }
+
+        // Broad subtle mineral tone shift across the stone face
+        val lightZone = 0.24f + nextUnit() * 0.48f
+        canvas.drawRect(
+            0f,
+            topBevelH,
+            w,
+            plankBottom,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    0f, topBevelH, w, plankBottom,
+                    intArrayOf(
+                        Color.TRANSPARENT,
+                        withAlpha(palette.grainLight, (Color.alpha(palette.grainLight) * 0.7f).toInt()),
+                        Color.TRANSPARENT,
+                        withAlpha(palette.grainDark, (Color.alpha(palette.grainDark) * 0.6f).toInt()),
+                        Color.TRANSPARENT
+                    ),
+                    floatArrayOf(0f, lightZone, (lightZone + 0.18f).coerceAtMost(0.88f), 0.92f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+
+        // 2 delicate sedimentary strata hairlines (one shadow cleft, one faint quartz vein)
+        val strataPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+        }
+        val cleftStart = w * (0.06f + nextUnit() * 0.22f)
+        val cleftEnd = w * (0.64f + nextUnit() * 0.28f)
+        val cleftY = topBevelH + fasciaH * (0.34f + nextUnit() * 0.36f)
+        val cleftPath = Path().apply {
+            moveTo(cleftStart, cleftY)
+            quadTo(
+                (cleftStart + cleftEnd) * 0.5f,
+                cleftY + (nextUnit() - 0.5f) * fasciaH * 0.18f,
+                cleftEnd,
+                cleftY + (nextUnit() - 0.5f) * fasciaH * 0.14f
+            )
+        }
+        strataPaint.strokeWidth = 0.9f
+        strataPaint.shader = LinearGradient(
+            cleftStart, cleftY, cleftEnd, cleftY,
+            intArrayOf(Color.TRANSPARENT, palette.grainDark, palette.grainDark, Color.TRANSPARENT),
+            floatArrayOf(0f, 0.22f, 0.78f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawPath(cleftPath, strataPaint)
+
+        val veinStart = w * (0.14f + nextUnit() * 0.30f)
+        val veinEnd = (veinStart + w * (0.22f + nextUnit() * 0.26f)).coerceAtMost(w * 0.94f)
+        val veinY = topBevelH + fasciaH * (0.22f + nextUnit() * 0.52f)
+        val veinPath = Path().apply {
+            moveTo(veinStart, veinY)
+            quadTo(
+                (veinStart + veinEnd) * 0.5f,
+                veinY - fasciaH * 0.10f,
+                veinEnd,
+                veinY + fasciaH * 0.08f
+            )
+        }
+        strataPaint.strokeWidth = 0.75f
+        strataPaint.shader = LinearGradient(
+            veinStart, veinY, veinEnd, veinY,
+            intArrayOf(Color.TRANSPARENT, palette.grainLight, Color.TRANSPARENT),
+            floatArrayOf(0f, 0.5f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawPath(veinPath, strataPaint)
+    }
+
+    private fun drawOrganicWoodGrain(
+        canvas: Canvas,
+        w: Float,
+        topBevelH: Float,
+        plankBottom: Float,
+        rowIndex: Int,
+        palette: WoodPalette
+    ) {
+        val fasciaH = (plankBottom - topBevelH).coerceAtLeast(4f)
+        var rng = ((rowIndex + 1) * 1103515245L + 12345L) xor 0x3A5B7CL
+        fun nextUnit(): Float {
+            rng = (rng * 6364136223846793005L + 1442695040888963407L)
+            return ((rng ushr 33) and 0x7FFFFFFFL).toFloat() / 0x7FFFFFFFL.toFloat()
+        }
+
+        // 1. Subtle longitudinal sapwood / heartwood tonal bands
+        val heartCenter = 0.25f + nextUnit() * 0.50f
+        canvas.drawRect(
+            0f,
+            topBevelH,
+            w,
+            plankBottom,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    0f, topBevelH, w, topBevelH,
+                    intArrayOf(
+                        Color.TRANSPARENT,
+                        withAlpha(palette.grainLight, (Color.alpha(palette.grainLight) * 0.65f).toInt()),
+                        Color.TRANSPARENT,
+                        withAlpha(palette.grainDark, (Color.alpha(palette.grainDark) * 0.42f).toInt()),
+                        Color.TRANSPARENT
+                    ),
+                    floatArrayOf(
+                        0f,
+                        (heartCenter - 0.18f).coerceAtLeast(0.08f),
+                        heartCenter,
+                        (heartCenter + 0.24f).coerceAtMost(0.92f),
+                        1f
+                    ),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+
+        // 2. Asymmetric, non-uniform wood fibers with organic cubic drift and tapered edge alpha
+        val yFractions = floatArrayOf(0.14f, 0.29f, 0.43f, 0.51f, 0.68f, 0.84f)
+        val fiberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+        }
+        val baseDarkAlpha = Color.alpha(palette.grainDark)
+        val baseLightAlpha = Color.alpha(palette.grainLight)
+
+        for (i in yFractions.indices) {
+            val jitter = (nextUnit() - 0.5f) * 0.08f
+            val y0 = topBevelH + fasciaH * (yFractions[i] + jitter).coerceIn(0.07f, 0.93f)
+            val isLightFiber = (i == 2 || i == 4)
+            val spanStart = if (i % 3 == 0) 0f else w * (0.04f + nextUnit() * 0.14f)
+            val spanEnd = if (i % 2 == 0) w else w * (0.76f + nextUnit() * 0.22f)
+            val spanW = (spanEnd - spanStart).coerceAtLeast(w * 0.35f)
+
+            val drift1 = (nextUnit() - 0.5f) * fasciaH * 0.22f
+            val drift2 = (nextUnit() - 0.5f) * fasciaH * 0.26f
+            val driftEnd = (nextUnit() - 0.5f) * fasciaH * 0.16f
+
+            val path = Path().apply {
+                moveTo(spanStart, y0)
+                cubicTo(
+                    spanStart + spanW * (0.28f + nextUnit() * 0.10f),
+                    y0 + drift1,
+                    spanStart + spanW * (0.64f + nextUnit() * 0.10f),
+                    y0 + drift2,
+                    spanEnd,
+                    (y0 + driftEnd).coerceIn(topBevelH + 0.6f, plankBottom - 0.6f)
+                )
+            }
+
+            val baseColor = if (isLightFiber) palette.grainLight else palette.grainDark
+            val peakAlpha = if (isLightFiber) {
+                (baseLightAlpha * (0.55f + nextUnit() * 0.45f)).toInt()
+            } else {
+                (baseDarkAlpha * (0.48f + nextUnit() * 0.52f)).toInt()
+            }
+            fiberPaint.strokeWidth = (0.65f + nextUnit() * 0.72f).coerceIn(0.65f, 1.4f)
+            fiberPaint.shader = LinearGradient(
+                spanStart, y0, spanEnd, y0,
+                intArrayOf(
+                    withAlpha(baseColor, (peakAlpha * 0.15f).toInt()),
+                    withAlpha(baseColor, peakAlpha),
+                    withAlpha(baseColor, (peakAlpha * 0.72f).toInt()),
+                    withAlpha(baseColor, (peakAlpha * 0.12f).toInt())
+                ),
+                floatArrayOf(0f, 0.24f, 0.74f, 1f),
+                Shader.TileMode.CLAMP
+            )
+            canvas.drawPath(path, fiberPaint)
+        }
+
+        // 3. Single elongated, whisper-subtle cathedral / heartwood arch contour per plank
+        val archCenterX = w * (0.24f + ((rowIndex * 37) % 53) / 100f)
+        val archHalfW = w * (0.16f + nextUnit() * 0.08f)
+        val archBaseY = topBevelH + fasciaH * (0.64f + nextUnit() * 0.20f)
+        val archPeakY = topBevelH + fasciaH * (0.22f + nextUnit() * 0.14f)
+        val cathedralPath = Path().apply {
+            moveTo((archCenterX - archHalfW).coerceAtLeast(0f), archBaseY)
+            cubicTo(
+                archCenterX - archHalfW * 0.45f,
+                archPeakY,
+                archCenterX + archHalfW * 0.45f,
+                archPeakY,
+                (archCenterX + archHalfW).coerceAtMost(w),
+                archBaseY + fasciaH * 0.05f
+            )
+        }
+        fiberPaint.strokeWidth = 0.85f
+        val archAlpha = (baseDarkAlpha * 0.52f).toInt()
+        fiberPaint.shader = LinearGradient(
+            archCenterX - archHalfW, archBaseY, archCenterX + archHalfW, archBaseY,
+            intArrayOf(Color.TRANSPARENT, withAlpha(palette.grainDark, archAlpha), Color.TRANSPARENT),
+            floatArrayOf(0f, 0.5f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawPath(cathedralPath, fiberPaint)
+
+        // 4. Short natural wood-pore flecks scattered asymmetrically across fascia & top bevel
+        val porePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeWidth = 0.7f
+        }
+        val poreCount = (w / 46f).toInt().coerceIn(5, 11)
+        for (p in 0 until poreCount) {
+            val px = w * (0.05f + nextUnit() * 0.86f)
+            val len = (5f + nextUnit() * 14f).coerceAtMost(w - px)
+            val py = topBevelH + fasciaH * (0.12f + nextUnit() * 0.76f)
+            porePaint.color = withAlpha(palette.grainDark, (baseDarkAlpha * (0.38f + nextUnit() * 0.42f)).toInt())
+            canvas.drawLine(px, py, px + len, py + (nextUnit() - 0.5f) * 0.8f, porePaint)
+        }
+
+        // Faint longitudinal grain hint on the top bevel surface
+        val topGrainY = topBevelH * 0.52f
+        porePaint.color = withAlpha(palette.grainDark, (baseDarkAlpha * 0.36f).toInt())
+        canvas.drawLine(w * 0.12f, topGrainY, w * 0.44f, topGrainY - 0.3f, porePaint)
+        canvas.drawLine(w * 0.58f, topGrainY + 0.4f, w * 0.86f, topGrainY + 0.1f, porePaint)
+    }
+
     /**
-     * Renders a crisp circular color dot for the native shelf header.
+     * Renders a refined matte editorial color mark for the native shelf header.
      */
     fun renderShelfDot(
         colorHex: String?,
@@ -439,26 +813,38 @@ object ShelfWidgetRenderer {
         val dotColor = SpineColorExtractor.parseColorSafe(colorHex, fallbackColor)
         val cx = s / 2f
         val cy = s / 2f
-        val r = s * 0.40f
+        val r = s * 0.36f
 
-        canvas.drawCircle(cx, cy + 1f, r, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(55, 0, 0, 0)
-        })
-        canvas.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = dotColor
-        })
-        canvas.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(75, 255, 255, 255)
-            style = Paint.Style.STROKE
-            strokeWidth = (s * 0.06f).coerceAtLeast(1.2f)
-        })
+        // Matte editorial ink disc with very subtle natural top-to-bottom tonal nuance
+        val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                cx, cy - r, cx, cy + r,
+                lighten(dotColor, 0.06f),
+                darken(dotColor, 0.05f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawCircle(cx, cy, r, fillPaint)
+
+        // Whisper-thin matte inner perimeter so pale shelf colors stay crisp on light alcoves
+        val strokeW = (s * 0.045f).coerceIn(0.75f, 1.25f)
+        canvas.drawCircle(
+            cx,
+            cy,
+            r - strokeW * 0.5f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = withAlpha(darken(dotColor, 0.35f), 42)
+                style = Paint.Style.STROKE
+                strokeWidth = strokeW
+            }
+        )
         return bitmap
     }
 
     /**
      * Renders a single book spine flush with the bottom edge of its slot so it rests directly
      * on top of the shelf plank underneath. Currently-reading books get a subtle silk bookmark
-     * ribbon peeking over the top edge.
+     * ribbon hanging downward from the top edge.
      */
     fun renderBookSpine(
         book: Book,
@@ -478,12 +864,8 @@ object ShelfWidgetRenderer {
         val right = (w - gapX).coerceAtLeast(left + 10f)
 
         // Books in the same collection or series share the exact same spine height
-        val heightSeed = when {
-            book.collectionId != null -> ((book.collectionId.hashCode() * 37) and 0x7FFFFFFF) % 15
-            !book.seriesName.isNullOrBlank() -> ((book.seriesName.trim().lowercase().hashCode() * 29) and 0x7FFFFFFF) % 15
-            else -> ((book.title.hashCode() + index * 31) and 0x7FFFFFFF) % 16
-        }
-        // Leave top breathing room (especially for the optional reading bookmark ribbon)
+        val heightSeed = computeSpineHeightSeed(book, index)
+        // Leave subtle top breathing room above varying spine heights
         val spineH = h * (0.76f + heightSeed / 100f)
         val bottom = h.toFloat()
         val top = (bottom - spineH).coerceAtLeast(5f)
@@ -499,10 +881,114 @@ object ShelfWidgetRenderer {
         val radius = (rect.width() * 0.11f).coerceIn(2.2f, 7f)
         val spineStyle = SpineStyle.fromName(book.spineStyle)
 
-        // Subtle silk bookmark ribbon peeking over the top edge for books currently being read
+        SpineArtworkRenderer.drawVerticalSpine(
+            canvas = canvas,
+            rect = rect,
+            title = book.title,
+            primaryColor = primaryInt,
+            secondaryColor = secondaryInt,
+            style = spineStyle,
+            cornerRadiusPx = radius,
+            volumeNumber = book.seriesVolume,
+            showVolumeBadge = true
+        )
+
+        // Subtle silk bookmark ribbon hanging downward from the top edge for books currently being read
         if (book.readingStatus == ReadingStatus.READING && rect.width() >= 16f) {
             drawReadingBookmark(canvas, rect)
         }
+
+        // Crisp, warm ambient-occlusion contact crease where spine rests on the plank (avoids muddy black band)
+        drawPlankContactCrease(canvas, rect.left + 0.8f, rect.right - 0.8f, rect.bottom, h, isDarkMode)
+
+        return bitmap
+    }
+
+    /**
+     * Renders a slightly tilted book at the end of a shelf row, leaning left against
+     * the previous upright book with its bottom-left corner resting flush on the plank.
+     */
+    fun renderLeaningBookSpine(
+        book: Book,
+        index: Int,
+        slotWidthPx: Int,
+        slotHeightPx: Int,
+        bookWidthPx: Int,
+        tiltDegrees: Float,
+        isDarkMode: Boolean
+    ): Bitmap {
+        val w = slotWidthPx.coerceAtLeast(24)
+        val h = slotHeightPx.coerceAtLeast(64)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        val gapX = (bookWidthPx * 0.04f).coerceIn(1.0f, 3.0f)
+        val desiredBookW = (bookWidthPx - 2f * gapX).coerceIn(10f, (w - 4f).coerceAtLeast(10f))
+        val heightSeed = computeSpineHeightSeed(book, index)
+        val baseSpineH = h * (0.76f + heightSeed / 100f)
+
+        val availW = (w - 2f * gapX).coerceAtLeast(desiredBookW)
+        val availH = (h - 5f).coerceAtLeast(40f)
+        var thetaRad = Math.toRadians(tiltDegrees.coerceIn(6f, 16f).toDouble()).toFloat()
+
+        // Cap tilt angle if needed so the leaning spine never clips its slot bounds
+        if (baseSpineH * sin(thetaRad) + desiredBookW * cos(thetaRad) > availW) {
+            val maxSin = ((availW - desiredBookW) / baseSpineH).coerceIn(0f, 0.35f)
+            thetaRad = minOf(thetaRad, asin(maxSin))
+        }
+        val neededH = baseSpineH * cos(thetaRad) + desiredBookW * sin(thetaRad)
+        val spineH = if (neededH > availH) {
+            ((availH - desiredBookW * sin(thetaRad)) / cos(thetaRad)).coerceAtLeast(36f)
+        } else {
+            baseSpineH
+        }
+
+        val pivotX = gapX + spineH * sin(thetaRad)
+        val pivotY = h.toFloat()
+
+        // Natural tapered elliptical shadow on the plank concentrated beneath the touching corner
+        val shadowSpan = (desiredBookW * 1.18f).coerceAtLeast(14f)
+        val shadowCenterX = (pivotX + desiredBookW * 0.32f).coerceIn(4f, w - 4f)
+        val shadowH = (h * 0.042f).coerceIn(2.5f, 6f)
+        val warmShadow = Color.rgb(22, 16, 12)
+        val groundAlpha = if (isDarkMode) 82 else 46
+        canvas.save()
+        canvas.translate(shadowCenterX, h - shadowH * 0.18f)
+        canvas.scale(1f, (shadowH / shadowSpan).coerceIn(0.14f, 0.35f))
+        canvas.drawCircle(
+            0f,
+            0f,
+            shadowSpan,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = RadialGradient(
+                    -shadowSpan * 0.18f, 0f, shadowSpan,
+                    intArrayOf(
+                        withAlpha(warmShadow, groundAlpha),
+                        withAlpha(warmShadow, (groundAlpha * 0.35f).toInt()),
+                        Color.TRANSPARENT
+                    ),
+                    floatArrayOf(0f, 0.52f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+        canvas.restore()
+
+        val colors = SpineColorExtractor.resolveColors(
+            title = book.title,
+            primaryHex = book.spinePrimaryColor,
+            secondaryHex = book.spineSecondaryColor
+        )
+        val primaryInt = SpineColorExtractor.parseColorSafe(colors.primaryHex, Color.parseColor("#2C3E50"))
+        val secondaryInt = SpineColorExtractor.parseColorSafe(colors.secondaryHex, Color.parseColor("#F0E6D2"))
+        val radius = (desiredBookW * 0.11f).coerceIn(2.2f, 7f)
+        val spineStyle = SpineStyle.fromName(book.spineStyle)
+
+        val rect = RectF(0f, -spineH, desiredBookW, 0f)
+
+        canvas.save()
+        canvas.translate(pivotX, pivotY)
+        canvas.rotate(-Math.toDegrees(thetaRad.toDouble()).toFloat())
 
         SpineArtworkRenderer.drawVerticalSpine(
             canvas = canvas,
@@ -516,58 +1002,294 @@ object ShelfWidgetRenderer {
             showVolumeBadge = true
         )
 
-        // Grounding ambient-occlusion shadow along the bottom contact line where spine meets plank
-        val contactH = (h * 0.03f).coerceIn(2f, 5f)
+        // Subtle ambient shading from leaning into the upright neighbor on the left,
+        // paired with a soft grazing top-right light on the tilted plane
+        val tiltClip = Path().apply { addRoundRect(rect, radius, radius, Path.Direction.CW) }
+        canvas.save()
+        canvas.clipPath(tiltClip)
         canvas.drawRect(
-            rect.left + 1f,
-            rect.bottom - contactH,
-            rect.right - 1f,
-            rect.bottom,
+            rect,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = LinearGradient(
-                    0f, rect.bottom - contactH, 0f, rect.bottom,
+                    rect.left, rect.bottom, rect.right, rect.top,
+                    intArrayOf(
+                        withAlpha(warmShadow, if (isDarkMode) 36 else 22),
+                        Color.TRANSPARENT,
+                        Color.argb(if (isDarkMode) 14 else 22, 255, 250, 242)
+                    ),
+                    floatArrayOf(0f, 0.55f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+        canvas.restore()
+
+        if (book.readingStatus == ReadingStatus.READING && rect.width() >= 16f) {
+            drawReadingBookmark(canvas, rect)
+        }
+
+        drawPlankContactCrease(canvas, rect.left + 0.8f, rect.right - 0.8f, rect.bottom, h, isDarkMode, scaleFactor = 0.82f)
+        canvas.restore()
+
+        return bitmap
+    }
+
+    /**
+     * Renders a single book lying horizontally as part of an end-of-row stack.
+     * Its length matches the exact vertical spine height it would have when standing in a
+     * [verticalSlotHeightPx]-tall row (same series/collection share identical lengths).
+     */
+    fun renderHorizontalBookSpine(
+        book: Book,
+        index: Int,
+        slotWidthPx: Int,
+        slotHeightPx: Int,
+        verticalSlotHeightPx: Int,
+        stackPositionFromBottom: Int,
+        isDarkMode: Boolean
+    ): Bitmap {
+        val w = slotWidthPx.coerceAtLeast(48)
+        val h = slotHeightPx.coerceAtLeast(14)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        // Exact same spine length formula as vertical books (same series/collection = identical length)
+        val heightSeed = computeSpineHeightSeed(book, index)
+        val targetLength = verticalSlotHeightPx * (0.76f + heightSeed / 100f)
+        val bookLength = targetLength.coerceIn(36f, (w - 2f).coerceAtLeast(36f))
+        val slack = (w - bookLength).coerceAtLeast(0f)
+        val maxJitter = (w * 0.035f).coerceAtMost(slack)
+        val seed = ((book.title.hashCode() + index * 37) and 0x7FFFFFFF)
+        val left = if (stackPositionFromBottom == 0) 0f else ((seed % 5) / 4f) * maxJitter
+        val right = (left + bookLength).coerceAtMost(w.toFloat())
+        val topGap = (h * 0.03f).coerceIn(0.6f, 1.6f)
+        val rect = RectF(left, topGap, right, h.toFloat())
+
+        val colors = SpineColorExtractor.resolveColors(
+            title = book.title,
+            primaryHex = book.spinePrimaryColor,
+            secondaryHex = book.spineSecondaryColor
+        )
+        val primaryInt = SpineColorExtractor.parseColorSafe(colors.primaryHex, Color.parseColor("#2C3E50"))
+        val secondaryInt = SpineColorExtractor.parseColorSafe(colors.secondaryHex, Color.parseColor("#F0E6D2"))
+        val radius = (rect.height() * 0.11f).coerceIn(2.2f, 7f)
+        val spineStyle = SpineStyle.fromName(book.spineStyle)
+
+        canvas.save()
+        canvas.translate(rect.right, rect.top)
+        canvas.rotate(90f)
+        SpineArtworkRenderer.drawVerticalSpine(
+            canvas = canvas,
+            rect = RectF(0f, 0f, rect.height(), rect.width()),
+            title = book.title,
+            primaryColor = primaryInt,
+            secondaryColor = secondaryInt,
+            style = spineStyle,
+            cornerRadiusPx = radius,
+            volumeNumber = book.seriesVolume,
+            showVolumeBadge = true
+        )
+        canvas.restore()
+
+        // Horizontal overhead lighting & crisp inter-book / plank grounding crease
+        val warmShadow = Color.rgb(22, 16, 12)
+        val horizClip = Path().apply { addRoundRect(rect, radius, radius, Path.Direction.CW) }
+        canvas.save()
+        canvas.clipPath(horizClip)
+
+        // Subtle overhead grazing light along the upper rounded shoulder of the lying book
+        val topLightH = (rect.height() * 0.22f).coerceIn(2f, 6f)
+        canvas.drawRect(
+            rect.left,
+            rect.top,
+            rect.right,
+            rect.top + topLightH,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    0f, rect.top, 0f, rect.top + topLightH,
+                    Color.argb(if (isDarkMode) 20 else 30, 255, 250, 242),
                     Color.TRANSPARENT,
-                    Color.argb(if (isDarkMode) 110 else 65, 0, 0, 0),
                     Shader.TileMode.CLAMP
                 )
             }
         )
 
+        // Tight contact shadow along bottom edge (slightly tighter on upper stacked books)
+        val contactH = (rect.height() * 0.14f).coerceIn(1.8f, 4.2f)
+        val baseAlpha = when {
+            stackPositionFromBottom == 0 && isDarkMode -> 76
+            stackPositionFromBottom == 0 -> 48
+            isDarkMode -> 64
+            else -> 40
+        }
+        canvas.drawRect(
+            rect.left,
+            rect.bottom - contactH,
+            rect.right,
+            rect.bottom,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    0f, rect.bottom - contactH, 0f, rect.bottom,
+                    intArrayOf(
+                        Color.TRANSPARENT,
+                        withAlpha(warmShadow, (baseAlpha * 0.32f).toInt()),
+                        withAlpha(warmShadow, baseAlpha)
+                    ),
+                    floatArrayOf(0f, 0.55f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+        canvas.restore()
+
         return bitmap
     }
 
-    private fun drawReadingBookmark(canvas: Canvas, spineRect: RectF) {
-        val ribbonW = (spineRect.width() * 0.26f).coerceIn(4.5f, 11f)
-        val ribbonH = (spineRect.top * 0.72f).coerceIn(4.5f, 12f)
+    /**
+     * Renders a decorative bookend standing flush on the shelf plank.
+     */
+    fun renderBookend(
+        style: ShelfBookendStyle,
+        slotWidthPx: Int,
+        slotHeightPx: Int,
+        isDarkMode: Boolean
+    ): Bitmap = ShelfBookendRenderer.renderBookendBitmap(
+        style = style,
+        slotWidthPx = slotWidthPx,
+        slotHeightPx = slotHeightPx,
+        isDarkMode = isDarkMode
+    )
+
+    private fun drawPlankContactCrease(
+        canvas: Canvas,
+        left: Float,
+        right: Float,
+        bottom: Float,
+        slotHeightPx: Int,
+        isDarkMode: Boolean,
+        scaleFactor: Float = 1f
+    ) {
+        val contactH = (slotHeightPx * 0.026f).coerceIn(1.8f, 4.4f)
+        val warmShadow = Color.rgb(22, 16, 12)
+        val peakAlpha = ((if (isDarkMode) 74 else 42) * scaleFactor).toInt()
+        canvas.drawRect(
+            left,
+            bottom - contactH,
+            right,
+            bottom,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    0f, bottom - contactH, 0f, bottom,
+                    intArrayOf(
+                        Color.TRANSPARENT,
+                        withAlpha(warmShadow, (peakAlpha * 0.28f).toInt()),
+                        withAlpha(warmShadow, peakAlpha)
+                    ),
+                    floatArrayOf(0f, 0.58f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+    }
+
+    private fun computeSpineHeightSeed(book: Book, index: Int): Int = when {
+        book.collectionId != null -> ((book.collectionId.hashCode() * 37) and 0x7FFFFFFF) % 15
+        !book.seriesName.isNullOrBlank() -> ((book.seriesName.trim().lowercase().hashCode() * 29) and 0x7FFFFFFF) % 15
+        else -> ((book.title.hashCode() + index * 31) and 0x7FFFFFFF) % 16
+    }
+
+    private fun drawReadingBookmark(
+        canvas: Canvas,
+        spineRect: RectF
+    ) {
+        val ribbonW = (spineRect.width() * 0.22f).coerceIn(4.2f, 10.5f)
+        val ribbonH = minOf(spineRect.height() * 0.135f, ribbonW * 1.75f).coerceIn(7f, 18.5f)
         val rx = spineRect.centerX()
         val rLeft = rx - ribbonW / 2f
         val rRight = rx + ribbonW / 2f
-        val rTop = (spineRect.top - ribbonH).coerceAtLeast(1f)
-        val rBottom = spineRect.top + 2f
+        val rTop = spineRect.top - 0.6f
+        val rBottom = spineRect.top + ribbonH
+        val notchDepth = ribbonH * 0.24f
 
         val path = Path().apply {
-            moveTo(rLeft, rBottom)
-            lineTo(rLeft, rTop)
-            lineTo(rx, rTop + ribbonH * 0.28f)
+            moveTo(rLeft, rTop)
             lineTo(rRight, rTop)
             lineTo(rRight, rBottom)
+            lineTo(rx, rBottom - notchDepth)
+            lineTo(rLeft, rBottom)
             close()
         }
+
+        // Soft layered cast shadow hugging the spine surface
+        val shadowBase = Color.rgb(24, 14, 12)
+        canvas.save()
+        canvas.translate(0.9f, 1.4f)
         canvas.drawPath(
             path,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#C63B3B")
+                color = withAlpha(shadowBase, 34)
                 style = Paint.Style.FILL
             }
         )
+        canvas.restore()
+
+        canvas.save()
+        canvas.translate(0.45f, 0.75f)
         canvas.drawPath(
             path,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.argb(70, 255, 220, 200)
-                style = Paint.Style.STROKE
-                strokeWidth = 0.8f
+                color = withAlpha(shadowBase, 52)
+                style = Paint.Style.FILL
             }
         )
+        canvas.restore()
+
+        // Woven silk ribbon body (deep Venetian crimson with subtle vertical sheen)
+        canvas.drawPath(
+            path,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    rLeft, rTop, rRight, rBottom,
+                    intArrayOf(
+                        Color.parseColor("#B83A3A"),
+                        Color.parseColor("#A12D2D"),
+                        Color.parseColor("#7D1F21")
+                    ),
+                    floatArrayOf(0f, 0.45f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                style = Paint.Style.FILL
+            }
+        )
+
+        // Subtle satin fold sheen along the left woven selvedge & headcap tuck shadow
+        canvas.save()
+        canvas.clipPath(path)
+        val selvedgeW = (ribbonW * 0.18f).coerceAtLeast(0.8f)
+        canvas.drawRect(
+            rLeft + selvedgeW * 0.5f,
+            rTop,
+            rLeft + selvedgeW * 1.5f,
+            rBottom,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(46, 255, 224, 210)
+            }
+        )
+        canvas.drawRect(
+            rLeft,
+            rTop,
+            rRight,
+            rTop + (ribbonH * 0.16f).coerceIn(1.2f, 2.8f),
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    0f, rTop, 0f, rTop + 2.8f,
+                    Color.argb(64, 30, 8, 8),
+                    Color.TRANSPARENT,
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+        canvas.restore()
     }
 
     private fun darken(color: Int, factor: Float): Int {
@@ -576,4 +1298,14 @@ object ShelfWidgetRenderer {
         val b = (Color.blue(color) * (1f - factor)).toInt().coerceIn(0, 255)
         return Color.rgb(r, g, b)
     }
+
+    private fun lighten(color: Int, factor: Float): Int {
+        val r = (Color.red(color) + (255 - Color.red(color)) * factor).toInt().coerceIn(0, 255)
+        val g = (Color.green(color) + (255 - Color.green(color)) * factor).toInt().coerceIn(0, 255)
+        val b = (Color.blue(color) + (255 - Color.blue(color)) * factor).toInt().coerceIn(0, 255)
+        return Color.rgb(r, g, b)
+    }
+
+    private fun withAlpha(color: Int, alpha: Int): Int =
+        Color.argb(alpha.coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
 }

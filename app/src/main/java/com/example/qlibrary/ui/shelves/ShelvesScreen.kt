@@ -32,8 +32,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CollectionsBookmark
@@ -43,7 +41,6 @@ import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -129,8 +126,6 @@ fun ShelvesScreen(
     var showCreateDialog by remember { mutableStateOf(false) }
     var shelfToEdit by remember { mutableStateOf<Shelf?>(null) }
     var shelfToDelete by remember { mutableStateOf<Shelf?>(null) }
-    var shelfToReorder by remember { mutableStateOf<Shelf?>(null) }
-    var reorderBooks by remember { mutableStateOf<List<Book>>(emptyList()) }
     var shelfToManageBooks by remember { mutableStateOf<ShelfUiItem?>(null) }
     var shelfToSubscribeCollections by remember { mutableStateOf<Shelf?>(null) }
 
@@ -149,15 +144,6 @@ fun ShelvesScreen(
         val q = searchQuery.trim()
         if (q.isEmpty()) collectionItems
         else collectionItems.filter { it.collection.name.contains(q, ignoreCase = true) }
-    }
-
-    LaunchedEffect(shelfToReorder) {
-        val target = shelfToReorder
-        reorderBooks = if (target != null) {
-            viewModel.getBooksForShelfOrdered(target.shelfId)
-        } else {
-            emptyList()
-        }
     }
 
     LaunchedEffect(feedbackMessage) {
@@ -312,7 +298,6 @@ fun ShelvesScreen(
                                 onClick = { onShelfClick(item.shelf.shelfId) },
                                 onManageBooks = { shelfToManageBooks = item },
                                 onSubscribeCollections = { shelfToSubscribeCollections = item.shelf },
-                                onReorder = { shelfToReorder = item.shelf },
                                 onEdit = { shelfToEdit = item.shelf },
                                 onDelete = { shelfToDelete = item.shelf }
                             )
@@ -462,18 +447,6 @@ fun ShelvesScreen(
                 val target = item.shelf
                 shelfToManageBooks = null
                 viewModel.setBooksForShelf(target, selectedIds)
-            }
-        )
-    }
-
-    shelfToReorder?.let { shelf ->
-        ShelfReorderBottomSheet(
-            shelfName = shelf.name,
-            books = reorderBooks,
-            onDismiss = { shelfToReorder = null },
-            onSaveOrder = { orderedIds ->
-                shelfToReorder = null
-                viewModel.saveShelfBooksOrder(shelf.shelfId, orderedIds) {}
             }
         )
     }
@@ -677,7 +650,6 @@ private fun ShelfVisualCard(
     onClick: () -> Unit,
     onManageBooks: () -> Unit,
     onSubscribeCollections: () -> Unit,
-    onReorder: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -765,16 +737,6 @@ private fun ShelfVisualCard(
                                 onSubscribeCollections()
                             }
                         )
-                        if (count > 1) {
-                            DropdownMenuItem(
-                                text = { Text("Ordre dans le widget") },
-                                leadingIcon = { Icon(Icons.Rounded.SwapVert, contentDescription = null) },
-                                onClick = {
-                                    menuExpanded = false
-                                    onReorder()
-                                }
-                            )
-                        }
                         DropdownMenuItem(
                             text = { Text("Modifier") },
                             leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
@@ -1381,196 +1343,6 @@ private fun ManageBooksBottomSheet(
                 }
                 Button(
                     onClick = { onSave(selectedIds.toSet()) },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Enregistrer")
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ShelfReorderBottomSheet(
-    shelfName: String,
-    books: List<Book>,
-    onDismiss: () -> Unit,
-    onSaveOrder: (List<Long>) -> Unit
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val mutableBooks = remember(books) {
-        mutableStateListOf<Book>().apply { addAll(books) }
-    }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurface
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Text(
-                text = "Ordre dans le widget",
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-            )
-            Text(
-                text = "Étagère « $shelfName » — triez rapidement ou ajustez livre par livre.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            // Quick sort presets
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
-                    AssistChip(
-                        onClick = {
-                            val sorted = mutableBooks.sortedBy { it.title.lowercase() }
-                            mutableBooks.clear()
-                            mutableBooks.addAll(sorted)
-                        },
-                        label = { Text("Titre A–Z") }
-                    )
-                }
-                item {
-                    AssistChip(
-                        onClick = {
-                            val sorted = mutableBooks.sortedWith(
-                                compareBy<Book>(
-                                    { it.seriesName.isNullOrBlank() },
-                                    { it.seriesName?.lowercase().orEmpty() },
-                                    { it.seriesVolume ?: Int.MAX_VALUE },
-                                    { it.title.lowercase() }
-                                )
-                            )
-                            mutableBooks.clear()
-                            mutableBooks.addAll(sorted)
-                        },
-                        label = { Text("Série & tome") }
-                    )
-                }
-                item {
-                    AssistChip(
-                        onClick = {
-                            val sorted = mutableBooks.sortedBy {
-                                it.authors.firstOrNull()?.lowercase().orEmpty()
-                            }
-                            mutableBooks.clear()
-                            mutableBooks.addAll(sorted)
-                        },
-                        label = { Text("Auteur") }
-                    )
-                }
-            }
-
-            if (mutableBooks.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(100.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Chargement…")
-                }
-            } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 360.dp)
-                ) {
-                    items(mutableBooks.size, key = { mutableBooks[it].id }) { index ->
-                        val book = mutableBooks[index]
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.surfaceContainer
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "${index + 1}",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.width(22.dp)
-                                )
-                                BookSpinePreview(
-                                    title = book.title,
-                                    primaryHex = book.spinePrimaryColor,
-                                    secondaryHex = book.spineSecondaryColor,
-                                    spineStyle = SpineStyle.fromName(book.spineStyle),
-                                    spineWidth = 16.dp,
-                                    spineHeight = 42.dp,
-                                    volumeNumber = book.seriesVolume
-                                )
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = book.title,
-                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    val sub = book.authors.firstOrNull()
-                                    if (!sub.isNullOrBlank()) {
-                                        Text(
-                                            text = sub,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                                IconButton(
-                                    onClick = {
-                                        val moved = mutableBooks.removeAt(index)
-                                        mutableBooks.add(index - 1, moved)
-                                    },
-                                    enabled = index > 0
-                                ) {
-                                    Icon(Icons.Rounded.ArrowUpward, contentDescription = "Monter ${book.title}")
-                                }
-                                IconButton(
-                                    onClick = {
-                                        val moved = mutableBooks.removeAt(index)
-                                        mutableBooks.add(index + 1, moved)
-                                    },
-                                    enabled = index < mutableBooks.lastIndex
-                                ) {
-                                    Icon(Icons.Rounded.ArrowDownward, contentDescription = "Descendre ${book.title}")
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Annuler")
-                }
-                Button(
-                    onClick = { onSaveOrder(mutableBooks.map { it.id }) },
-                    enabled = mutableBooks.isNotEmpty(),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text("Enregistrer")

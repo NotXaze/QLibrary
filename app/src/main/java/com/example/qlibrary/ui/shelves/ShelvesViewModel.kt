@@ -271,24 +271,6 @@ class ShelvesViewModel(
         }
     }
 
-    suspend fun getBooksForShelfOrdered(shelfId: Long): List<Book> =
-        bookRepository.getBooksForShelfOrdered(shelfId)
-
-    fun saveShelfBooksOrder(shelfId: Long, orderedBookIds: List<Long>, onSaved: () -> Unit) {
-        val distinctIds = orderedBookIds.distinct()
-        viewModelScope.launch {
-            try {
-                bookRepository.updateShelfBooksOrder(shelfId, distinctIds)
-                _feedbackMessage.value = "Ordre de l'étagère enregistré"
-                onSaved()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                _feedbackMessage.value = "Impossible d'enregistrer l'ordre de l'étagère"
-            }
-        }
-    }
-
     fun setBooksForShelf(shelf: Shelf, selectedBookIds: Set<Long>) {
         viewModelScope.launch {
             try {

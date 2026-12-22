@@ -15,7 +15,7 @@
 - Ajout, modification et suppression d'un livre (`BookEditScreen`).
 
 ### 2.2. Étagères et collections
-- Création, édition, suppression, réorganisation manuelle des livres pour le widget et filtrage par étagères (`ShelvesScreen`, `Shelf`, relation N-N `BookShelfCrossRef` avec `position`), plus accès rapide à la « Pile à lire ».
+- Création, édition, suppression et filtrage par étagères (`ShelvesScreen`, `Shelf`, relation N-N `BookShelfCrossRef` avec `position`), plus accès rapide à la « Pile à lire ».
 - Regroupement de livres en collections (`BookCollection`) et association automatique collection ↔ étagères (`CollectionShelfCrossRef`).
 
 ### 2.3. Ajout rapide par scan et recherche en ligne
@@ -30,9 +30,8 @@
 - **Paramètres** (`SettingsScreen`, `UserPreferencesRepository`) : statistiques de lecture, gestion du thème (Système / Clair / Sombre) et couleurs dynamiques (DataStore Preferences).
 - **Import / Export CSV** (`CsvHelper`) : sauvegarde et restauration complète avec détection des doublons et compatibilité Excel (BOM UTF-8, virgule ou point-virgule).
 - **Synchronisation Wi-Fi locale** (`WifiSyncManager`, `WifiSyncProtocol`) : découverte d'appareils QLibrary sur le même réseau via NSD / mDNS et échange bidirectionnel TCP.
-- **Widgets d'écran d'accueil** :
-  - Widget Étagère (`ShelfWidgetProvider`, `ShelfWidgetConfigActivity`, `ShelfWidgetPreferences`, `ShelfWidgetLayout`, `ShelfWidgetRenderer`, `ShelfWidgetUpdater`) : bibliothèque responsive sur 1 à 3 étages selon la hauteur du widget, tranches proportionnelles au nombre de pages, hauteur harmonisée par collection ou série, marque-page visuel sur les lectures en cours, 4 finitions de bois (Chêne, Noyer, Bouleau, Ardoise), fond Bibliothèque ou Transparent, en-tête natif masquable avec compteur de surplus et reconfiguration rapide, plus aperçu en direct lors de la configuration.
-  - Widget Pile de lectures 1×6 (`ReadStackWidgetProvider`, `ReadStackWidgetConfigActivity`, `ReadStackWidgetRenderer`, `ReadStackWidgetUpdater`) : empilement horizontal des livres lus (mois / année) ou à lire, reprenant le rendu unifié des styles de tranches (`SpineArtworkRenderer`).
+- **Widget d'écran d'accueil** :
+  - Widget Étagère (`ShelfWidgetProvider`, `ShelfWidgetConfigActivity`, `ShelfWidgetPreview`, `ShelfWidgetComposerComponents`, `ShelfWidgetPreferences`, `ShelfWidgetLayout`, `ShelfWidgetRenderer`, `ShelfWidgetUpdater`, `WidgetBitmapBudget`, `WidgetUpdateSupport`, `ShelfBookend`, `ShelfBookendRenderer`) : bibliothèque responsive sur 1 à 4 étages selon la hauteur du widget, tranches proportionnelles au nombre de pages, livres penchés et piles horizontales déterministes, hauteur harmonisée par collection ou série, marque-page visuel sur les lectures en cours, finition Dynamique (Material You) et 4 finitions de bois (Chêne, Noyer, Bouleau, Ardoise), fond Bibliothèque ou Transparent, en-tête natif masquable avec compteur de surplus et reconfiguration rapide, aperçu réel en direct, et **Mode avancé** exclusivement dans la configuration du widget (réorganisation manuelle des livres, tri rapide et insertion de serre-livres décoratifs). Budget mémoire bitmap borné (`WidgetBitmapBudget`) et mises à jour sérialisées par widget (`WidgetUpdateSupport`).
 
 ---
 
@@ -42,4 +41,4 @@
 - **Persistance locale** : Room (`AppDatabase` v6 avec migrations 1→6 : `BookDao`, `ShelfDao`, `CollectionDao`) et DataStore Preferences.
 - **Réseau** : Retrofit, OkHttp (`NetworkClient`), Moshi (`MoshiConverterFactory`) et parsing XML pour la BnF.
 - **Injection de dépendances** : conteneur manuel porté par l'application (`QLibraryApplication`, `AppContainer`).
-- **Tests** : tests unitaires JUnit / Coroutines Test (`BookRepositoryTest`, `BookRepositoryApiTest`, `IsbnValidatorTest`, `ScannerViewModelTest`, `SpineColorExtractorTest`, `ShelfWidgetLayoutTest`, `CsvHelperTest`, `WifiSyncProtocolTest`).
+- **Tests** : tests unitaires JUnit / Coroutines Test (`BookRepositoryTest`, `BookRepositoryApiTest`, `IsbnValidatorTest`, `ScannerViewModelTest`, `SpineColorExtractorTest`, `ShelfWidgetLayoutTest`, `ShelfWidgetConfigTest`, `CsvHelperTest`, `WifiSyncProtocolTest`).

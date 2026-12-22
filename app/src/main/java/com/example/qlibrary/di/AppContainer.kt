@@ -9,7 +9,6 @@ import com.example.qlibrary.data.repository.BookRepository
 import com.example.qlibrary.util.AppUpdateManager
 import com.example.qlibrary.util.CoverImageStorage
 import com.example.qlibrary.util.WifiSyncManager
-import com.example.qlibrary.widget.ReadStackWidgetUpdater
 import com.example.qlibrary.widget.ShelfWidgetUpdater
 
 data class PendingBookDraft(
@@ -37,7 +36,6 @@ class AppContainer(context: Context) {
             bnfApi = NetworkClient.bnfApi,
             onDataChanged = {
                 ShelfWidgetUpdater.updateAllWidgets(appContext)
-                ReadStackWidgetUpdater.updateAllWidgets(appContext)
             },
             onBookDeleted = { book ->
                 CoverImageStorage.deleteIfLocalCover(appContext, book.coverUrl)

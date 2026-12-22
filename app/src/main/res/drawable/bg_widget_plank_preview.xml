@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/widget_shelf_dynamic_front_top" />
-    <corners android:radius="4dp" />
+    <gradient
+        android:angle="270"
+        android:endColor="@color/widget_shelf_dynamic_front_bottom"
+        android:startColor="@color/widget_shelf_dynamic_top_bevel" />
+    <corners android:radius="3dp" />
 </shape>
