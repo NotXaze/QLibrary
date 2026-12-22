@@ -6,6 +6,7 @@ import com.example.qlibrary.data.local.entity.Book
 import com.example.qlibrary.data.preferences.UserPreferencesRepository
 import com.example.qlibrary.data.remote.NetworkClient
 import com.example.qlibrary.data.repository.BookRepository
+import com.example.qlibrary.util.AppUpdateManager
 import com.example.qlibrary.util.CoverImageStorage
 import com.example.qlibrary.util.WifiSyncManager
 import com.example.qlibrary.widget.ReadStackWidgetUpdater
@@ -54,6 +55,18 @@ class AppContainer(context: Context) {
 
     val wifiSyncManager: WifiSyncManager
         get() = wifiSyncManagerLazy.value
+
+    private val appUpdateManagerLazy = lazy {
+        AppUpdateManager(
+            context = appContext,
+            gitHubApi = NetworkClient.gitHubApi,
+            downloadClient = NetworkClient.downloadOkHttpClient,
+            preferencesRepository = userPreferencesRepository
+        )
+    }
+
+    val appUpdateManager: AppUpdateManager
+        get() = appUpdateManagerLazy.value
 
     /**
      * Temporary in-memory holder to pass a scanned or remote-fetched Book
@@ -113,6 +126,9 @@ class AppContainer(context: Context) {
     fun stopActiveServices() {
         if (wifiSyncManagerLazy.isInitialized()) {
             wifiSyncManagerLazy.value.stop()
+        }
+        if (appUpdateManagerLazy.isInitialized()) {
+            appUpdateManagerLazy.value.stop()
         }
     }
 }

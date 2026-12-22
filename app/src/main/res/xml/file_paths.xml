@@ -3,6 +3,9 @@
     <cache-path
         name="camera_covers"
         path="camera_covers/" />
+    <cache-path
+        name="updates"
+        path="updates/" />
     <files-path
         name="covers"
         path="covers/" />

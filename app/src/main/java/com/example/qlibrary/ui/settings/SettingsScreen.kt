@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.ImportExport
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -36,6 +37,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -61,7 +63,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.qlibrary.BuildConfig
 import com.example.qlibrary.data.preferences.ThemeMode
+import com.example.qlibrary.util.AppUpdateState
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -74,6 +78,7 @@ fun SettingsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val wifiSyncState by viewModel.wifiSyncState.collectAsStateWithLifecycle()
+    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val prefs = uiState.preferences
     val stats = uiState.stats
     val context = LocalContext.current
@@ -421,6 +426,135 @@ fun SettingsScreen(
                 }
             }
 
+            // App update card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    SettingsSectionHeader(
+                        icon = Icons.Rounded.SystemUpdate,
+                        title = "Mise à jour de l'application"
+                    )
+                    Text(
+                        text = "Version actuelle : ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+
+                    when (val state = updateState) {
+                        is AppUpdateState.UpToDate -> {
+                            if (state.isManual) {
+                                Text(
+                                    text = "L'application est déjà à jour.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+
+                        is AppUpdateState.Available -> {
+                            Text(
+                                text = "Nouvelle version ${state.release.versionName} disponible.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+
+                        is AppUpdateState.Downloading -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(
+                                    text = "Téléchargement de la version ${state.release.versionName}…",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                if (state.progress != null) {
+                                    LinearProgressIndicator(
+                                        progress = { state.progress },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                } else {
+                                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                }
+                            }
+                        }
+
+                        is AppUpdateState.ReadyToInstall -> {
+                            Text(
+                                text = "Version ${state.release.versionName} téléchargée et prête à être installée.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+
+                        is AppUpdateState.Error -> {
+                            if (state.isManual) {
+                                Text(
+                                    text = state.message,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        }
+
+                        else -> Unit
+                    }
+
+                    val isChecking = updateState is AppUpdateState.Checking
+                    val isDownloading = updateState is AppUpdateState.Downloading
+                    val hasPendingAction = updateState is AppUpdateState.Available ||
+                        updateState is AppUpdateState.Downloading ||
+                        updateState is AppUpdateState.ReadyToInstall
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = viewModel::checkForUpdates,
+                            enabled = !isChecking && !isDownloading,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            if (isChecking) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Rounded.SystemUpdate,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(if (isChecking) "Vérification…" else "Vérifier les mises à jour")
+                        }
+
+                        if (hasPendingAction) {
+                            OutlinedButton(
+                                onClick = viewModel::openUpdateDialog
+                            ) {
+                                Text(
+                                    when (updateState) {
+                                        is AppUpdateState.ReadyToInstall -> "Installer"
+                                        is AppUpdateState.Downloading -> "Progression"
+                                        else -> "Détails"
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             // About card
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -438,7 +572,7 @@ fun SettingsScreen(
                         title = "À propos"
                     )
                     Text(
-                        text = "QLibrary — Version 1.0",
+                        text = "QLibrary — Version ${BuildConfig.VERSION_NAME}",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(

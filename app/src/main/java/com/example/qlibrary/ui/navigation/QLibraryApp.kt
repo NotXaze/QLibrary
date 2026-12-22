@@ -43,6 +43,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.qlibrary.data.local.entity.ReadingStatus
 import com.example.qlibrary.di.AppContainer
 import com.example.qlibrary.ui.components.AddBookOptionsSheet
+import com.example.qlibrary.ui.components.AppUpdateDialog
 import com.example.qlibrary.ui.detail.BookDetailScreen
 import com.example.qlibrary.ui.detail.BookDetailViewModel
 import com.example.qlibrary.ui.edit.BookEditScreen
@@ -168,10 +169,16 @@ fun QLibraryApp(
             SettingsViewModel(
                 appContainer.userPreferencesRepository,
                 appContainer.bookRepository,
-                appContainer.wifiSyncManager
+                appContainer.wifiSyncManager,
+                appContainer.appUpdateManager
             )
         }
     )
+
+    val updateState by appContainer.appUpdateManager.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        appContainer.appUpdateManager.checkForUpdates(manual = false)
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -441,6 +448,13 @@ fun QLibraryApp(
             }
         )
     }
+
+    AppUpdateDialog(
+        updateState = updateState,
+        onDownload = appContainer.appUpdateManager::downloadUpdate,
+        onCancelDownload = appContainer.appUpdateManager::cancelDownload,
+        onDismiss = appContainer.appUpdateManager::dismissDialog
+    )
 }
 
 private inline fun <reified VM : ViewModel> singleArgFactory(

@@ -12,6 +12,8 @@ import com.example.qlibrary.data.preferences.ThemeMode
 import com.example.qlibrary.data.preferences.UserPreferences
 import com.example.qlibrary.data.preferences.UserPreferencesRepository
 import com.example.qlibrary.data.repository.BookRepository
+import com.example.qlibrary.util.AppUpdateManager
+import com.example.qlibrary.util.AppUpdateState
 import com.example.qlibrary.util.DiscoveredPeer
 import com.example.qlibrary.util.WifiSyncManager
 import com.example.qlibrary.util.WifiSyncState
@@ -172,11 +174,15 @@ class SettingsViewModel(
     private val preferencesRepository: UserPreferencesRepository,
     private val bookRepository: BookRepository,
     private val wifiSyncManager: WifiSyncManager? = null,
+    private val appUpdateManager: AppUpdateManager? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
     val wifiSyncState: StateFlow<WifiSyncState> =
         wifiSyncManager?.state ?: MutableStateFlow(WifiSyncState()).asStateFlow()
+
+    val updateState: StateFlow<AppUpdateState> =
+        appUpdateManager?.state ?: MutableStateFlow<AppUpdateState>(AppUpdateState.Idle).asStateFlow()
 
     private val isExporting = MutableStateFlow(false)
     private val isImporting = MutableStateFlow(false)
@@ -305,6 +311,14 @@ class SettingsViewModel(
 
     fun clearWifiSyncMessages() {
         wifiSyncManager?.clearMessages()
+    }
+
+    fun checkForUpdates() {
+        appUpdateManager?.checkForUpdates(manual = true)
+    }
+
+    fun openUpdateDialog() {
+        appUpdateManager?.showUpdateDialog()
     }
 
     override fun onCleared() {
