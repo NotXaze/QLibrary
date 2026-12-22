@@ -4,6 +4,12 @@
 # For more details, see
 #   https://d.android.com/r/tools/r8/keep-rules
 
+# Keep original class and package names when R8 shrinks dependencies:
+# prevents cross-package repackaging IllegalAccessError with package-private
+# superclasses and keeps release crash stack traces readable.
+-dontobfuscate
+-keeppackagenames **
+
 # If your project uses WebView with JS, uncomment the following
 # and specify the fully qualified class name to the JavaScript interface
 # class:

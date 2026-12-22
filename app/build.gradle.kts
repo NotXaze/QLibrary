@@ -18,8 +18,8 @@ android {
         applicationId = "com.example.qlibrary"
         minSdk = 28
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.2.1"
         buildConfigField("String", "GITHUB_REPO", "\"NotXaze/QLibrary\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -65,7 +65,11 @@ android {
             }
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // Exclude kotlin.** from partial R8 optimization: AGP 9.5 / R8 partial
+                // repackaging can move package-private stdlib facade subclasses
+                // (e.g. kotlin.text.StringsKt__*) out of their package, causing
+                // IllegalAccessError on startup.
+                packageScope = setOf("androidx.**", "kotlinx.**")
             }
         }
     }
