@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material You Dynamic Light palette (Android 12+ / API 31+) -->
+    <color name="widget_surface">@android:color/system_neutral1_50</color>
+    <color name="widget_surface_floating">@android:color/system_neutral1_50</color>
+    <color name="widget_surface_variant">@android:color/system_neutral2_100</color>
+    <color name="widget_on_surface">@android:color/system_neutral1_900</color>
+    <color name="widget_on_surface_variant">@android:color/system_neutral2_700</color>
+
+    <color name="widget_primary">@android:color/system_accent1_600</color>
+    <color name="widget_primary_container">@android:color/system_accent1_100</color>
+    <color name="widget_on_primary_container">@android:color/system_accent1_900</color>
+
+    <color name="widget_secondary_container">@android:color/system_accent2_100</color>
+    <color name="widget_on_secondary_container">@android:color/system_accent2_900</color>
+
+    <color name="widget_outline_variant">@android:color/system_neutral2_200</color>
+
+    <!-- Material You (Dynamic) Shelf finish palette - Light API 31+ -->
+    <color name="widget_shelf_dynamic_top_bevel">@android:color/system_accent2_200</color>
+    <color name="widget_shelf_dynamic_front_top">@android:color/system_accent2_300</color>
+    <color name="widget_shelf_dynamic_front_bottom">@android:color/system_accent2_500</color>
+    <color name="widget_shelf_dynamic_frame_outer">@android:color/system_accent1_300</color>
+    <color name="widget_shelf_dynamic_frame_inner">@android:color/system_accent1_500</color>
+    <color name="widget_shelf_dynamic_alcove_top">@android:color/system_neutral1_10</color>
+    <color name="widget_shelf_dynamic_alcove_bottom">@android:color/system_neutral2_100</color>
+</resources>

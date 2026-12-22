@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.QLibrary" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/qlibrary_primary</item>
+        <item name="android:colorAccent">@color/qlibrary_secondary</item>
+        <item name="android:windowBackground">@color/qlibrary_surface_light</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

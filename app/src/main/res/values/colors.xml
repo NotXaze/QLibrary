@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="qlibrary_primary">#FF8B4A2B</color>
+    <color name="qlibrary_secondary">#FF725A48</color>
+    <color name="qlibrary_tertiary">#FF3A6648</color>
+    <color name="qlibrary_surface_light">#FFFFF8F5</color>
+    <color name="qlibrary_surface_dark">#FF19120E</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

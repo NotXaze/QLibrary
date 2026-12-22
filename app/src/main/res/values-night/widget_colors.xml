@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fallback Material 3 Dark palette aligned with QLibrary (pre-Android 12) -->
+    <color name="widget_surface">#1C1512</color>
+    <color name="widget_surface_floating">#E81C1512</color>
+    <color name="widget_surface_variant">#2D231E</color>
+    <color name="widget_on_surface">#F3E5DE</color>
+    <color name="widget_on_surface_variant">#D7C2B8</color>
+
+    <color name="widget_primary">#FFB595</color>
+    <color name="widget_primary_container">#6F3417</color>
+    <color name="widget_on_primary_container">#FFDBCC</color>
+
+    <color name="widget_secondary_container">#574136</color>
+    <color name="widget_on_secondary_container">#F6DFD4</color>
+
+    <color name="widget_outline_variant">#52433C</color>
+
+    <!-- Material You (Dynamic) Shelf finish palette - Dark fallback -->
+    <color name="widget_shelf_dynamic_top_bevel">#795D4F</color>
+    <color name="widget_shelf_dynamic_front_top">#5E463A</color>
+    <color name="widget_shelf_dynamic_front_bottom">#423027</color>
+    <color name="widget_shelf_dynamic_frame_outer">#6F3B22</color>
+    <color name="widget_shelf_dynamic_frame_inner">#4A2513</color>
+    <color name="widget_shelf_dynamic_alcove_top">#221915</color>
+    <color name="widget_shelf_dynamic_alcove_bottom">#17110E</color>
+</resources>

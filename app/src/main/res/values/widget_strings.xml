@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_shelf_default_title">Étagère</string>
+    <string name="widget_shelf_no_shelf">Aucune étagère</string>
+    <string name="widget_shelf_default_count">0 livre</string>
+    <string name="widget_shelf_configure_cd">Configurer le widget</string>
+    <string name="widget_shelf_empty_choose">Touchez pour choisir une étagère</string>
+    <string name="widget_shelf_empty_add">Ajoutez des livres à cette étagère</string>
+
+    <string name="widget_read_stack_default_count">0</string>
+    <string name="widget_read_stack_default_period">Année</string>
+    <string name="widget_read_stack_empty_read">Aucun\nlivre lu</string>
+    <string name="widget_read_stack_empty_to_read">Aucun\nlivre à lire</string>
+    <string name="widget_read_stack_period_month_fallback">Mois</string>
+    <string name="widget_read_stack_period_to_read">À lire</string>
+</resources>
