@@ -67,7 +67,7 @@ Cette approche ne représente pas nécessairement la meilleure façon de concevo
 | :--- | :--- |
 | `minSdk` | 28 (Android 9.0) |
 | `targetSdk` / `compileSdk` | 37 |
-| `versionName` | `1.3.1` (`versionCode = 7`) |
+| `versionName` | `1.3.2` (`versionCode = 8`) |
 | `applicationId` | `com.example.qlibrary` |
 
 ---
