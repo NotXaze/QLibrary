@@ -9,26 +9,46 @@ class ShelfWidgetLayoutTest {
 
     @Test
     fun calculateRowCount_scalesFromOneToFourRowsWithHeight() {
-        // With header (32dp reserved): ~110dp usable per row
-        assertEquals(1, ShelfWidgetLayout.calculateRowCount(minHeightDp = 110, showHeader = true))
-        assertEquals(1, ShelfWidgetLayout.calculateRowCount(minHeightDp = 150, showHeader = true))
-        assertEquals(1, ShelfWidgetLayout.calculateRowCount(minHeightDp = 190, showHeader = true))
-        assertEquals(1, ShelfWidgetLayout.calculateRowCount(minHeightDp = 250, showHeader = true))
-        assertEquals(2, ShelfWidgetLayout.calculateRowCount(minHeightDp = 260, showHeader = true))
-        assertEquals(2, ShelfWidgetLayout.calculateRowCount(minHeightDp = 350, showHeader = true))
-        assertEquals(3, ShelfWidgetLayout.calculateRowCount(minHeightDp = 370, showHeader = true))
-        assertEquals(3, ShelfWidgetLayout.calculateRowCount(minHeightDp = 460, showHeader = true))
-        assertEquals(4, ShelfWidgetLayout.calculateRowCount(minHeightDp = 480, showHeader = true))
-        assertEquals(4, ShelfWidgetLayout.calculateRowCount(minHeightDp = 640, showHeader = true))
+        // Chrome 24dp + header 36dp, then 90dp per fixed-height row
+        val h = { d: Int -> ShelfWidgetLayout.calculateRowCount(d, showHeader = true) }
+        assertEquals(1, h(100))
+        assertEquals(1, h(150))
+        assertEquals(1, h(239))
+        assertEquals(2, h(240))
+        assertEquals(2, h(329))
+        assertEquals(3, h(330))
+        assertEquals(3, h(419))
+        assertEquals(4, h(420))
+        assertEquals(4, h(480))
+        assertEquals(4, h(640))
 
-        // Without header: compact range (110..190dp) still stays at 1 comfortable row
-        assertEquals(1, ShelfWidgetLayout.calculateRowCount(minHeightDp = 110, showHeader = false))
-        assertEquals(1, ShelfWidgetLayout.calculateRowCount(minHeightDp = 190, showHeader = false))
-        assertEquals(1, ShelfWidgetLayout.calculateRowCount(minHeightDp = 215, showHeader = false))
-        assertEquals(2, ShelfWidgetLayout.calculateRowCount(minHeightDp = 220, showHeader = false))
-        assertEquals(3, ShelfWidgetLayout.calculateRowCount(minHeightDp = 330, showHeader = false))
-        assertEquals(4, ShelfWidgetLayout.calculateRowCount(minHeightDp = 440, showHeader = false))
-        assertEquals(4, ShelfWidgetLayout.calculateRowCount(minHeightDp = 600, showHeader = false))
+        val n = { d: Int -> ShelfWidgetLayout.calculateRowCount(d, showHeader = false) }
+        assertEquals(1, n(114))
+        assertEquals(1, n(203))
+        assertEquals(2, n(204))
+        assertEquals(3, n(294))
+        assertEquals(4, n(384))
+        assertEquals(4, n(600))
+    }
+
+    @Test
+    fun rowGeometry_isFixedRegardlessOfWidgetHeight() {
+        assertEquals(90, ShelfWidgetLayout.ROW_HEIGHT_DP)
+        assertEquals(14, ShelfWidgetLayout.PLANK_HEIGHT_DP)
+        assertEquals(
+            ShelfWidgetLayout.ROW_HEIGHT_DP - ShelfWidgetLayout.PLANK_HEIGHT_DP,
+            ShelfWidgetLayout.SPINE_SLOT_HEIGHT_DP
+        )
+        // Visible rows always fit in the widget without squashing.
+        for (height in 150..640 step 5) {
+            for (header in listOf(true, false)) {
+                val rows = ShelfWidgetLayout.calculateRowCount(height, header)
+                val needed = rows * ShelfWidgetLayout.ROW_HEIGHT_DP +
+                    ShelfWidgetLayout.VERTICAL_CHROME_DP +
+                    if (header) ShelfWidgetLayout.HEADER_RESERVATION_DP else 0
+                assertTrue("height=$height header=$header", needed <= height)
+            }
+        }
     }
 
     @Test
@@ -282,8 +302,11 @@ class ShelfWidgetLayoutTest {
             WidgetBookendPlacement(24L, ShelfBookendStyle.COLOSSEUM),
             WidgetBookendPlacement(42L, ShelfBookendStyle.BARAD_DUR),
             WidgetBookendPlacement(77L, ShelfBookendStyle.ATREIDES_BULL),
+            WidgetBookendPlacement(82L, ShelfBookendStyle.HOLLOW_KNIGHT),
+            WidgetBookendPlacement(88L, ShelfBookendStyle.CERBERUS_STATUE),
             WidgetBookendPlacement(99L, ShelfBookendStyle.WORLD_GLOBE),
-            WidgetBookendPlacement(105L, ShelfBookendStyle.DEATH_STAR_GLOBE)
+            WidgetBookendPlacement(105L, ShelfBookendStyle.DEATH_STAR_GLOBE),
+            WidgetBookendPlacement(112L, ShelfBookendStyle.HELLDIVER_HELMET)
         )
         val encoded = WidgetBookendCodec.encodePlacements(placements)
         assertEquals(placements, WidgetBookendCodec.decodePlacements(encoded))
@@ -393,15 +416,24 @@ class ShelfWidgetLayoutTest {
         assertTrue(!ShelfBookendStyle.baseStyles.contains(ShelfBookendStyle.MANDRAKE))
         assertTrue(!ShelfBookendStyle.baseStyles.contains(ShelfBookendStyle.BARAD_DUR))
         assertTrue(!ShelfBookendStyle.baseStyles.contains(ShelfBookendStyle.ATREIDES_BULL))
+        assertTrue(!ShelfBookendStyle.baseStyles.contains(ShelfBookendStyle.HOLLOW_KNIGHT))
         assertTrue(!ShelfBookendStyle.baseStyles.contains(ShelfBookendStyle.COLOSSEUM))
+        assertTrue(!ShelfBookendStyle.baseStyles.contains(ShelfBookendStyle.CERBERUS_STATUE))
+        assertTrue(!ShelfBookendStyle.baseStyles.contains(ShelfBookendStyle.HELLDIVER_HELMET))
 
-        // World Globe owns Death Star Globe as its alternative variant
+        // World Globe owns Death Star Globe and Helldiver Helmet as alternative variants
         assertTrue(ShelfBookendStyle.WORLD_GLOBE.hasAlternatives())
-        assertEquals(listOf(ShelfBookendStyle.DEATH_STAR_GLOBE), ShelfBookendStyle.WORLD_GLOBE.alternatives())
+        assertEquals(
+            listOf(ShelfBookendStyle.DEATH_STAR_GLOBE, ShelfBookendStyle.HELLDIVER_HELMET),
+            ShelfBookendStyle.WORLD_GLOBE.alternatives()
+        )
         assertEquals(ShelfBookendStyle.WORLD_GLOBE, ShelfBookendStyle.DEATH_STAR_GLOBE.baseStyle)
+        assertEquals(ShelfBookendStyle.WORLD_GLOBE, ShelfBookendStyle.HELLDIVER_HELMET.baseStyle)
         assertTrue(ShelfBookendStyle.DEATH_STAR_GLOBE.isAlternative)
+        assertTrue(ShelfBookendStyle.HELLDIVER_HELMET.isAlternative)
         assertEquals(ShelfBookendStyle.DEATH_STAR_GLOBE, ShelfBookendStyle.WORLD_GLOBE.nextVariant())
-        assertEquals(ShelfBookendStyle.WORLD_GLOBE, ShelfBookendStyle.DEATH_STAR_GLOBE.nextVariant())
+        assertEquals(ShelfBookendStyle.HELLDIVER_HELMET, ShelfBookendStyle.DEATH_STAR_GLOBE.nextVariant())
+        assertEquals(ShelfBookendStyle.WORLD_GLOBE, ShelfBookendStyle.HELLDIVER_HELMET.nextVariant())
 
         // Potted Plant owns Mandrake as its alternative variant
         assertTrue(ShelfBookendStyle.POTTED_PLANT.hasAlternatives())
@@ -411,24 +443,36 @@ class ShelfWidgetLayoutTest {
         assertEquals(ShelfBookendStyle.MANDRAKE, ShelfBookendStyle.POTTED_PLANT.nextVariant())
         assertEquals(ShelfBookendStyle.POTTED_PLANT, ShelfBookendStyle.MANDRAKE.nextVariant())
 
-        // Antique Column owns Barad-dûr and Atreides Bull as alternative variants
+        // Antique Column owns Barad-dûr, Atreides Bull and Hollow Knight as alternative variants
         assertTrue(ShelfBookendStyle.ANTIQUE_COLUMN.hasAlternatives())
         assertEquals(
-            listOf(ShelfBookendStyle.BARAD_DUR, ShelfBookendStyle.ATREIDES_BULL),
+            listOf(
+                ShelfBookendStyle.BARAD_DUR,
+                ShelfBookendStyle.ATREIDES_BULL,
+                ShelfBookendStyle.HOLLOW_KNIGHT
+            ),
             ShelfBookendStyle.ANTIQUE_COLUMN.alternatives()
         )
         assertEquals(ShelfBookendStyle.ANTIQUE_COLUMN, ShelfBookendStyle.BARAD_DUR.baseStyle)
         assertEquals(ShelfBookendStyle.ANTIQUE_COLUMN, ShelfBookendStyle.ATREIDES_BULL.baseStyle)
+        assertEquals(ShelfBookendStyle.ANTIQUE_COLUMN, ShelfBookendStyle.HOLLOW_KNIGHT.baseStyle)
         assertEquals(ShelfBookendStyle.BARAD_DUR, ShelfBookendStyle.ANTIQUE_COLUMN.nextVariant())
         assertEquals(ShelfBookendStyle.ATREIDES_BULL, ShelfBookendStyle.BARAD_DUR.nextVariant())
-        assertEquals(ShelfBookendStyle.ANTIQUE_COLUMN, ShelfBookendStyle.ATREIDES_BULL.nextVariant())
+        assertEquals(ShelfBookendStyle.HOLLOW_KNIGHT, ShelfBookendStyle.ATREIDES_BULL.nextVariant())
+        assertEquals(ShelfBookendStyle.ANTIQUE_COLUMN, ShelfBookendStyle.HOLLOW_KNIGHT.nextVariant())
 
-        // Amethyst Geode owns Colosseum as its alternative variant
+        // Amethyst Geode owns Colosseum and Cerberus Statue as alternative variants
         assertTrue(ShelfBookendStyle.AMETHYST_GEODE.hasAlternatives())
-        assertEquals(listOf(ShelfBookendStyle.COLOSSEUM), ShelfBookendStyle.AMETHYST_GEODE.alternatives())
+        assertEquals(
+            listOf(ShelfBookendStyle.COLOSSEUM, ShelfBookendStyle.CERBERUS_STATUE),
+            ShelfBookendStyle.AMETHYST_GEODE.alternatives()
+        )
         assertEquals(ShelfBookendStyle.AMETHYST_GEODE, ShelfBookendStyle.COLOSSEUM.baseStyle)
+        assertEquals(ShelfBookendStyle.AMETHYST_GEODE, ShelfBookendStyle.CERBERUS_STATUE.baseStyle)
         assertTrue(ShelfBookendStyle.COLOSSEUM.isAlternative)
+        assertTrue(ShelfBookendStyle.CERBERUS_STATUE.isAlternative)
         assertEquals(ShelfBookendStyle.COLOSSEUM, ShelfBookendStyle.AMETHYST_GEODE.nextVariant())
-        assertEquals(ShelfBookendStyle.AMETHYST_GEODE, ShelfBookendStyle.COLOSSEUM.nextVariant())
+        assertEquals(ShelfBookendStyle.CERBERUS_STATUE, ShelfBookendStyle.COLOSSEUM.nextVariant())
+        assertEquals(ShelfBookendStyle.AMETHYST_GEODE, ShelfBookendStyle.CERBERUS_STATUE.nextVariant())
     }
 }

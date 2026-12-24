@@ -88,8 +88,23 @@ sealed class ShelfRowItem {
  */
 object ShelfWidgetLayout {
     const val MAX_ROWS = 4
-    private const val HEADER_RESERVATION_DP = 32
-    private const val TARGET_ROW_HEIGHT_DP = 110
+    /**
+     * Fixed height of every shelf row (spine slot + plank). Never depends on widget height.
+     * Keep in sync with @dimen/widget_shelf_row_height.
+     */
+    const val ROW_HEIGHT_DP = 90
+
+    /** Keep in sync with @dimen/widget_shelf_plank_height. */
+    const val PLANK_HEIGHT_DP = 14
+
+    /** Keep in sync with @dimen/widget_shelf_spine_slot_height. */
+    const val SPINE_SLOT_HEIGHT_DP = ROW_HEIGHT_DP - PLANK_HEIGHT_DP
+
+    /** widget_shelf.xml root padding 4+4 and content padding 8+8. */
+    const val VERTICAL_CHROME_DP = 24
+
+    /** Header 32dp + 4dp marginBottom in widget_shelf.xml. */
+    const val HEADER_RESERVATION_DP = 36
     private const val PAGES_PER_UNIT = 150f
     private const val DEFAULT_PAGE_COUNT = 250
     private const val TARGET_UNIT_DP = 10.5f
@@ -102,8 +117,8 @@ object ShelfWidgetLayout {
 
     fun calculateRowCount(minHeightDp: Int, showHeader: Boolean): Int {
         val headerReservationDp = if (showHeader) HEADER_RESERVATION_DP else 0
-        val availableDp = (minHeightDp - headerReservationDp).coerceAtLeast(60)
-        return (availableDp / TARGET_ROW_HEIGHT_DP).coerceIn(1, MAX_ROWS)
+        val availableDp = (minHeightDp - VERTICAL_CHROME_DP - headerReservationDp).coerceAtLeast(0)
+        return (availableDp / ROW_HEIGHT_DP).coerceIn(1, MAX_ROWS)
     }
 
     fun calculateRowWeightUnits(minWidthDp: Int): Int {

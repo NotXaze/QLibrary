@@ -242,16 +242,14 @@ class ShelfWidgetProvider : AppWidgetProvider() {
                 minHeightPx = 120
             )
             val rawPlankWidthPx = (rawWidthPx - (28 * density).roundToInt()).coerceAtLeast(240)
-            val rawPlankHeightPx = (14 * density).roundToInt().coerceIn(20, 44)
-            val rawHeaderHeightPx = if (config.showHeader) (34 * density).roundToInt() else 0
-            val rawVerticalPaddingPx = (24 * density).roundToInt()
-            val rawTotalRowsAreaPx = (rawHeightPx - rawHeaderHeightPx - rawVerticalPaddingPx).coerceAtLeast(130)
-            val rawRowHeightPx = (rawTotalRowsAreaPx / rowCount).coerceAtLeast(96)
-            val rawSpineSlotHeightPx = (rawRowHeightPx - rawPlankHeightPx).coerceAtLeast(76)
+            // Row geometry is fixed (independent of widget height) and mirrors widget_shelf.xml dimens.
+            val rawPlankHeightPx = (ShelfWidgetLayout.PLANK_HEIGHT_DP * density).roundToInt()
+            val rawRowHeightPx = (ShelfWidgetLayout.ROW_HEIGHT_DP * density).roundToInt()
+            val rawSpineSlotHeightPx = rawRowHeightPx - rawPlankHeightPx
             val rawUsableSpinesWidthPx = (rawPlankWidthPx - (8 * density).roundToInt()).coerceAtLeast(200).toFloat()
             val rawDotSizePx = (14 * density).roundToInt().coerceIn(20, 40)
 
-            val spineSlotHeightDp = (rawSpineSlotHeightPx / density).roundToInt().coerceAtLeast(48)
+            val spineSlotHeightDp = ShelfWidgetLayout.SPINE_SLOT_HEIGHT_DP
             val unitWidthDp = (rawUsableSpinesWidthPx / density) / rowWeightUnits.toFloat()
 
             val shelfSeed = targetShelf?.shelfId ?: shelfId

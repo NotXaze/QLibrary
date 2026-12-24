@@ -90,12 +90,20 @@
 
         </LinearLayout>
 
+        <!-- Fixed-height rows (see widget_shelf_row_height); leftover space is split above/below. -->
+        <LinearLayout
+            android:id="@+id/widget_shelf_rows"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+
         <!-- Row 1 (always visible) -->
         <LinearLayout
             android:id="@+id/widget_row_1"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="@dimen/widget_shelf_row_height"
             android:orientation="vertical">
 
             <FrameLayout
@@ -132,7 +140,7 @@
             <ImageView
                 android:id="@+id/widget_plank_row_1"
                 android:layout_width="match_parent"
-                android:layout_height="14dp"
+                android:layout_height="@dimen/widget_shelf_plank_height"
                 android:contentDescription="@null"
                 android:scaleType="fitXY"
                 android:src="@drawable/bg_widget_plank_preview" />
@@ -142,8 +150,7 @@
         <LinearLayout
             android:id="@+id/widget_row_2"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="@dimen/widget_shelf_row_height"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -159,7 +166,7 @@
             <ImageView
                 android:id="@+id/widget_plank_row_2"
                 android:layout_width="match_parent"
-                android:layout_height="14dp"
+                android:layout_height="@dimen/widget_shelf_plank_height"
                 android:contentDescription="@null"
                 android:scaleType="fitXY" />
         </LinearLayout>
@@ -168,8 +175,7 @@
         <LinearLayout
             android:id="@+id/widget_row_3"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="@dimen/widget_shelf_row_height"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -185,7 +191,7 @@
             <ImageView
                 android:id="@+id/widget_plank_row_3"
                 android:layout_width="match_parent"
-                android:layout_height="14dp"
+                android:layout_height="@dimen/widget_shelf_plank_height"
                 android:contentDescription="@null"
                 android:scaleType="fitXY" />
         </LinearLayout>
@@ -194,8 +200,7 @@
         <LinearLayout
             android:id="@+id/widget_row_4"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="@dimen/widget_shelf_row_height"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -211,9 +216,11 @@
             <ImageView
                 android:id="@+id/widget_plank_row_4"
                 android:layout_width="match_parent"
-                android:layout_height="14dp"
+                android:layout_height="@dimen/widget_shelf_plank_height"
                 android:contentDescription="@null"
                 android:scaleType="fitXY" />
+        </LinearLayout>
+
         </LinearLayout>
 
     </LinearLayout>

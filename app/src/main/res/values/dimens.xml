@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep in sync with ShelfWidgetLayout.ROW_HEIGHT_DP / PLANK_HEIGHT_DP / SPINE_SLOT_HEIGHT_DP. -->
+    <dimen name="widget_shelf_row_height">90dp</dimen>
+    <dimen name="widget_shelf_plank_height">14dp</dimen>
+    <dimen name="widget_shelf_spine_slot_height">76dp</dimen>
+</resources>

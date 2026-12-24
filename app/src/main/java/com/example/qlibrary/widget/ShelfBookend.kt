@@ -39,6 +39,12 @@ enum class ShelfBookendStyle(
         weightUnits = 5,
         variantOf = ANTIQUE_COLUMN
     ),
+    HOLLOW_KNIGHT(
+        label = "Statuette Hollow Knight",
+        shortLabel = "Hollow Knight",
+        weightUnits = 4,
+        variantOf = ANTIQUE_COLUMN
+    ),
     AMETHYST_GEODE(
         label = "Géode d'améthyste",
         shortLabel = "Géode",
@@ -50,6 +56,12 @@ enum class ShelfBookendStyle(
         weightUnits = 6,
         variantOf = AMETHYST_GEODE
     ),
+    CERBERUS_STATUE(
+        label = "Statuette de Cerbère",
+        shortLabel = "Cerbère",
+        weightUnits = 5,
+        variantOf = AMETHYST_GEODE
+    ),
     WORLD_GLOBE(
         label = "Globe terrestre",
         shortLabel = "Globe",
@@ -58,6 +70,12 @@ enum class ShelfBookendStyle(
     DEATH_STAR_GLOBE(
         label = "Globe Étoile Noire",
         shortLabel = "Étoile Noire",
+        weightUnits = 5,
+        variantOf = WORLD_GLOBE
+    ),
+    HELLDIVER_HELMET(
+        label = "Casque Helldiver",
+        shortLabel = "Helldiver",
         weightUnits = 5,
         variantOf = WORLD_GLOBE
     );

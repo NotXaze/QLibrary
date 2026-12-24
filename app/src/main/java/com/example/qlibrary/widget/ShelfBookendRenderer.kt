@@ -53,18 +53,20 @@ object ShelfBookendRenderer {
         // Logical design box (cx = 0, plankY = 0, object extends upward into negative Y)
         val designW = when (style) {
             ShelfBookendStyle.COLOSSEUM -> 74f
-            ShelfBookendStyle.ATREIDES_BULL -> 64f
+            ShelfBookendStyle.ATREIDES_BULL, ShelfBookendStyle.CERBERUS_STATUE -> 64f
             ShelfBookendStyle.WORLD_GLOBE, ShelfBookendStyle.DEATH_STAR_GLOBE -> 62f
+            ShelfBookendStyle.HELLDIVER_HELMET -> 60f
+            ShelfBookendStyle.HOLLOW_KNIGHT -> 54f
             ShelfBookendStyle.POTTED_PLANT, ShelfBookendStyle.MANDRAKE -> 52f
             ShelfBookendStyle.ANTIQUE_COLUMN, ShelfBookendStyle.BARAD_DUR -> 50f
             ShelfBookendStyle.AMETHYST_GEODE -> 52f
         }
         val designH = when (style) {
             ShelfBookendStyle.BARAD_DUR -> 108f
-            ShelfBookendStyle.ATREIDES_BULL -> 104f
+            ShelfBookendStyle.ATREIDES_BULL, ShelfBookendStyle.HOLLOW_KNIGHT -> 104f
             ShelfBookendStyle.WORLD_GLOBE, ShelfBookendStyle.DEATH_STAR_GLOBE -> 102f
-            ShelfBookendStyle.ANTIQUE_COLUMN -> 98f
-            ShelfBookendStyle.POTTED_PLANT, ShelfBookendStyle.MANDRAKE -> 96f
+            ShelfBookendStyle.ANTIQUE_COLUMN, ShelfBookendStyle.HELLDIVER_HELMET -> 98f
+            ShelfBookendStyle.POTTED_PLANT, ShelfBookendStyle.MANDRAKE, ShelfBookendStyle.CERBERUS_STATUE -> 96f
             ShelfBookendStyle.AMETHYST_GEODE -> 94f
             ShelfBookendStyle.COLOSSEUM -> 54f
         }
@@ -85,10 +87,13 @@ object ShelfBookendRenderer {
             ShelfBookendStyle.ANTIQUE_COLUMN -> drawAntiqueColumn(canvas, isDarkMode)
             ShelfBookendStyle.BARAD_DUR -> drawBaradDur(canvas, isDarkMode)
             ShelfBookendStyle.ATREIDES_BULL -> drawAtreidesBull(canvas, isDarkMode)
+            ShelfBookendStyle.HOLLOW_KNIGHT -> drawHollowKnight(canvas, isDarkMode)
             ShelfBookendStyle.AMETHYST_GEODE -> drawAmethystGeode(canvas, isDarkMode)
             ShelfBookendStyle.COLOSSEUM -> drawColosseum(canvas, isDarkMode)
+            ShelfBookendStyle.CERBERUS_STATUE -> drawCerberusStatue(canvas, isDarkMode)
             ShelfBookendStyle.WORLD_GLOBE -> drawWorldGlobe(canvas, isDarkMode)
             ShelfBookendStyle.DEATH_STAR_GLOBE -> drawDeathStarGlobe(canvas, isDarkMode)
+            ShelfBookendStyle.HELLDIVER_HELMET -> drawHelldiverHelmet(canvas, isDarkMode)
         }
 
         canvas.restore()
@@ -2117,6 +2122,761 @@ object ShelfBookendRenderer {
             strokeWidth = 0.75f
             strokeCap = Paint.Cap.ROUND
         })
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. HOLLOW KNIGHT STATUETTE (Hallownest plinth, tattered cloak, nail & horned mask)
+    // -------------------------------------------------------------------------
+    private fun drawHollowKnight(canvas: Canvas, isDarkMode: Boolean) {
+        val pedTopY = -23.5f
+
+        // Cool Hallownest slate-stone pedestal
+        val stonePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -22f, 0f, 22f, 0f,
+                intArrayOf(
+                    Color.parseColor(if (isDarkMode) "#2B3242" else "#242A37"),
+                    Color.parseColor(if (isDarkMode) "#4B566E" else "#3F495E"),
+                    Color.parseColor(if (isDarkMode) "#31394B" else "#293040"),
+                    Color.parseColor(if (isDarkMode) "#1C212C" else "#161A23")
+                ),
+                floatArrayOf(0f, 0.30f, 0.68f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        val pedShadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(88, 6, 8, 14) }
+
+        // Stepped Hallownest plinth
+        canvas.drawRoundRect(RectF(-21.5f, -4.4f, 21.5f, 0f), 1.3f, 1.3f, stonePaint)
+        canvas.drawRoundRect(RectF(-17.8f, -7.8f, 17.8f, -4.2f), 1.1f, 1.1f, stonePaint)
+        canvas.drawPath(Path().apply {
+            moveTo(-15.2f, -7.6f)
+            lineTo(-14.0f, pedTopY + 3.6f)
+            lineTo(14.0f, pedTopY + 3.6f)
+            lineTo(15.2f, -7.6f)
+            close()
+        }, stonePaint)
+        canvas.drawRoundRect(RectF(-18.2f, pedTopY, 18.2f, pedTopY + 3.8f), 1.2f, 1.2f, stonePaint)
+
+        // Undercut shadows on plinth steps
+        canvas.drawRect(-14.8f, pedTopY + 3.7f, 14.8f, pedTopY + 4.8f, pedShadePaint)
+        canvas.drawRect(-17.4f, -8.0f, 17.4f, -7.1f, pedShadePaint)
+        canvas.drawRect(-21.0f, -4.6f, 21.0f, -3.8f, pedShadePaint)
+
+        // Engraved pale Hallownest crest on pedestal front
+        val crestPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(if (isDarkMode) 118 else 96, 206, 222, 245)
+            style = Paint.Style.STROKE
+            strokeWidth = 0.85f
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        canvas.drawPath(Path().apply {
+            moveTo(0f, -17.6f)
+            lineTo(4.6f, -13.6f)
+            lineTo(0f, -9.6f)
+            lineTo(-4.6f, -13.6f)
+            close()
+            moveTo(-7.2f, -15.4f)
+            quadTo(-4.2f, -13.6f, -7.2f, -11.8f)
+            moveTo(7.2f, -15.4f)
+            quadTo(4.2f, -13.6f, 7.2f, -11.8f)
+        }, crestPaint)
+
+        // Cool moonlight rim catch on pedestal top
+        canvas.drawRect(
+            -17.2f, pedTopY, 17.2f, pedTopY + 0.85f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(if (isDarkMode) 110 else 86, 214, 232, 255) }
+        )
+
+        // Old Nail (aiguillon) resting diagonally behind the cloak
+        canvas.save()
+        canvas.translate(2.5f, -49f)
+        canvas.rotate(28f)
+        val bladePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -2.6f, -24f, 2.6f, 26f,
+                intArrayOf(
+                    Color.parseColor("#E3EAF4"),
+                    Color.parseColor("#A5B3C6"),
+                    Color.parseColor("#667387")
+                ),
+                floatArrayOf(0f, 0.55f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawPath(Path().apply {
+            moveTo(-2.2f, -17.5f)
+            lineTo(2.2f, -17.5f)
+            lineTo(1.5f, 22.0f)
+            lineTo(0f, 27.5f)
+            lineTo(-1.5f, 22.0f)
+            close()
+        }, bladePaint)
+        // Central carved fuller groove on nail
+        canvas.drawLine(
+            0f, -15.0f, 0f, 21.5f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(120, 42, 50, 66)
+                strokeWidth = 0.7f
+                strokeCap = Paint.Cap.ROUND
+            }
+        )
+        // Wrapped nail hilt & pommel above the shoulder
+        val hiltPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#475166")
+        }
+        canvas.drawRoundRect(RectF(-3.8f, -19.2f, 3.8f, -16.8f), 0.9f, 0.9f, hiltPaint)
+        canvas.drawRoundRect(RectF(-1.5f, -27.5f, 1.5f, -18.8f), 0.8f, 0.8f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#2B3140")
+        })
+        canvas.drawCircle(0f, -28.0f, 2.0f, bladePaint)
+        canvas.restore()
+
+        // Void feet resting on the pedestal
+        val voidPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#0D1018") }
+        canvas.drawRoundRect(RectF(-6.4f, pedTopY - 4.5f, -1.8f, pedTopY + 0.2f), 1.6f, 1.6f, voidPaint)
+        canvas.drawRoundRect(RectF(1.8f, pedTopY - 4.5f, 6.4f, pedTopY + 0.2f), 1.6f, 1.6f, voidPaint)
+
+        // Layered tattered Mothwing Cloak
+        val cloakBackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -16f, -58f, 16f, -26f,
+                intArrayOf(
+                    Color.parseColor(if (isDarkMode) "#2B364C" else "#1E2638"),
+                    Color.parseColor(if (isDarkMode) "#1B2232" else "#121723")
+                ),
+                null,
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawPath(Path().apply {
+            moveTo(-9.5f, -58.5f)
+            quadTo(-17.0f, -44.0f, -15.8f, -28.2f)
+            lineTo(-10.2f, -31.0f)
+            lineTo(-5.8f, -26.8f)
+            lineTo(0f, -30.2f)
+            lineTo(5.8f, -26.8f)
+            lineTo(10.5f, -31.2f)
+            lineTo(15.6f, -28.0f)
+            quadTo(16.8f, -44.0f, 9.5f, -58.5f)
+            close()
+        }, cloakBackPaint)
+
+        val cloakFrontPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -14f, -60f, 14f, -30f,
+                intArrayOf(
+                    Color.parseColor(if (isDarkMode) "#485774" else "#3A4660"),
+                    Color.parseColor(if (isDarkMode) "#2D384F" else "#232C3F"),
+                    Color.parseColor(if (isDarkMode) "#1B2231" else "#141925")
+                ),
+                floatArrayOf(0f, 0.45f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawPath(Path().apply {
+            moveTo(-9.2f, -59.0f)
+            quadTo(-14.2f, -46.5f, -12.6f, -32.0f)
+            quadTo(-6.2f, -35.8f, -1.6f, -31.2f)
+            quadTo(4.2f, -36.0f, 12.6f, -32.2f)
+            quadTo(14.0f, -46.5f, 9.2f, -59.0f)
+            close()
+        }, cloakFrontPaint)
+
+        // Subtle draped cloak folds & moonlight edge catchlight
+        val foldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(92, 10, 14, 24)
+            style = Paint.Style.STROKE
+            strokeWidth = 1.0f
+            strokeCap = Paint.Cap.ROUND
+        }
+        canvas.drawPath(Path().apply {
+            moveTo(-4.8f, -55.0f)
+            quadTo(-7.2f, -44.0f, -6.2f, -34.2f)
+            moveTo(4.2f, -55.0f)
+            quadTo(6.6f, -44.0f, 5.4f, -34.0f)
+        }, foldPaint)
+
+        canvas.drawPath(Path().apply {
+            moveTo(-9.0f, -58.2f)
+            quadTo(-13.6f, -46.5f, -12.2f, -33.2f)
+        }, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(if (isDarkMode) 110 else 84, 210, 228, 255)
+            style = Paint.Style.STROKE
+            strokeWidth = 0.85f
+            strokeCap = Paint.Cap.ROUND
+        })
+
+        // Cast shadow under the mask chin
+        canvas.drawOval(
+            RectF(-9.8f, -61.0f, 9.8f, -55.2f),
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(128, 6, 8, 16) }
+        )
+
+        // Iconic pale porcelain horned mask
+        val maskPath = Path().apply {
+            // Start at center crown valley between horns
+            moveTo(0f, -81.8f)
+            // Right horn inner curve -> tip -> outer curve
+            cubicTo(3.2f, -82.0f, 6.2f, -86.5f, 7.6f, -93.2f)
+            quadTo(8.4f, -97.6f, 11.4f, -101.2f)
+            cubicTo(15.2f, -96.4f, 16.4f, -88.2f, 14.4f, -80.4f)
+            // Right cheek -> rounded chin
+            cubicTo(15.8f, -73.0f, 14.6f, -63.4f, 9.0f, -59.2f)
+            quadTo(0f, -56.6f, -9.0f, -59.2f)
+            // Left cheek -> left horn outer curve -> tip -> inner curve
+            cubicTo(-14.6f, -63.4f, -15.8f, -73.0f, -14.4f, -80.4f)
+            cubicTo(-16.4f, -88.2f, -15.2f, -96.4f, -11.4f, -101.2f)
+            quadTo(-8.4f, -97.6f, -7.6f, -93.2f)
+            cubicTo(-6.2f, -86.5f, -3.2f, -82.0f, 0f, -81.8f)
+            close()
+        }
+        val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(
+                -5.5f, -76.0f, 30.0f,
+                intArrayOf(
+                    Color.parseColor("#FFFFFF"),
+                    Color.parseColor("#F1F5FB"),
+                    Color.parseColor("#D4DFEE"),
+                    Color.parseColor("#A5B5CA")
+                ),
+                floatArrayOf(0f, 0.38f, 0.74f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawPath(maskPath, maskPaint)
+
+        // Crisp porcelain outline so the pale mask stays razor-sharp in light mode too
+        canvas.drawPath(maskPath, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(if (isDarkMode) 60 else 108, 72, 86, 110)
+            style = Paint.Style.STROKE
+            strokeWidth = 0.75f
+        })
+
+        // Two deep-void expressive oval eyes
+        val eyePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#0A0D14") }
+        canvas.save()
+        canvas.translate(-5.6f, -68.6f)
+        canvas.rotate(-7f)
+        canvas.drawOval(RectF(-3.2f, -4.7f, 3.2f, 4.7f), eyePaint)
+        canvas.restore()
+
+        canvas.save()
+        canvas.translate(5.6f, -68.6f)
+        canvas.rotate(7f)
+        canvas.drawOval(RectF(-3.2f, -4.7f, 3.2f, 4.7f), eyePaint)
+        canvas.restore()
+
+        // Subtle porcelain brow highlight
+        canvas.drawArc(
+            RectF(-10.5f, -80.5f, 8.5f, -66.5f),
+            205f, 70f, false,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(140, 255, 255, 255)
+                style = Paint.Style.STROKE
+                strokeWidth = 1.0f
+                strokeCap = Paint.Cap.ROUND
+            }
+        )
+
+        // Subtle floating Soul wisps around the horns
+        val wispCoords = arrayOf(
+            floatArrayOf(-19.5f, -88.0f, 2.2f),
+            floatArrayOf(20.0f, -81.5f, 1.9f),
+            floatArrayOf(0.5f, -94.0f, 1.6f)
+        )
+        for (wisp in wispCoords) {
+            val wx = wisp[0]
+            val wy = wisp[1]
+            val wr = wisp[2]
+            canvas.drawCircle(wx, wy, wr * 2.1f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = RadialGradient(
+                    wx, wy, wr * 2.1f,
+                    intArrayOf(
+                        Color.argb(if (isDarkMode) 150 else 92, 224, 240, 255),
+                        Color.TRANSPARENT
+                    ),
+                    null,
+                    Shader.TileMode.CLAMP
+                )
+            })
+            canvas.drawCircle(wx, wy, wr * 0.62f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(if (isDarkMode) 230 else 185, 255, 255, 255)
+            })
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. CERBERUS STATUETTE (Hades three-headed Underworld hound on obsidian plinth)
+    // -------------------------------------------------------------------------
+    private fun drawCerberusStatue(canvas: Canvas, isDarkMode: Boolean) {
+        val pedTopY = -19.5f
+
+        // House of Hades dark obsidian marble plinth
+        val obsidianPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -26f, 0f, 26f, 0f,
+                intArrayOf(
+                    Color.parseColor(if (isDarkMode) "#2B2226" else "#20191C"),
+                    Color.parseColor(if (isDarkMode) "#47393F" else "#372B30"),
+                    Color.parseColor(if (isDarkMode) "#2A2125" else "#20191C"),
+                    Color.parseColor(if (isDarkMode) "#181215" else "#120D10")
+                ),
+                floatArrayOf(0f, 0.30f, 0.68f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        val goldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -24f, -80f, 24f, -16f,
+                intArrayOf(
+                    Color.parseColor("#FFE48F"),
+                    Color.parseColor("#E3B245"),
+                    Color.parseColor("#A5741E")
+                ),
+                floatArrayOf(0f, 0.48f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+
+        // Stepped obsidian plinth
+        canvas.drawRoundRect(RectF(-27.0f, -4.4f, 27.0f, 0f), 1.3f, 1.3f, obsidianPaint)
+        canvas.drawRoundRect(RectF(-22.5f, pedTopY + 3.4f, 22.5f, -4.2f), 1.1f, 1.1f, obsidianPaint)
+        canvas.drawRoundRect(RectF(-25.0f, pedTopY, 25.0f, pedTopY + 3.8f), 1.2f, 1.2f, obsidianPaint)
+
+        // Gold trim band & Hades bident sigil on plinth
+        canvas.drawRect(-24.2f, pedTopY + 0.2f, 24.2f, pedTopY + 1.2f, goldPaint)
+        canvas.drawPath(Path().apply {
+            moveTo(-4.8f, -13.2f)
+            lineTo(-4.8f, -9.2f)
+            lineTo(4.8f, -9.2f)
+            lineTo(4.8f, -13.2f)
+            moveTo(0f, -13.4f)
+            lineTo(0f, -6.2f)
+        }, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(if (isDarkMode) 175 else 155, 232, 184, 78)
+            style = Paint.Style.STROKE
+            strokeWidth = 1.0f
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        })
+
+        // Subtle crimson Underworld ember reflection along base step
+        canvas.drawRect(
+            -22.0f, -4.8f, 22.0f, -3.9f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(if (isDarkMode) 108 else 72, 224, 54, 48) }
+        )
+
+        // Seated crimson hound body
+        val furCrimsonPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -22f, -58f, 22f, -20f,
+                intArrayOf(
+                    Color.parseColor("#DA3438"),
+                    Color.parseColor("#A61C24"),
+                    Color.parseColor("#660E16")
+                ),
+                floatArrayOf(0f, 0.52f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        val furDarkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -20f, -64f, 20f, -24f,
+                intArrayOf(
+                    Color.parseColor(if (isDarkMode) "#3B2D33" else "#2E2328"),
+                    Color.parseColor("#181215")
+                ),
+                null,
+                Shader.TileMode.CLAMP
+            )
+        }
+
+        // Haunches & torso
+        canvas.drawPath(Path().apply {
+            moveTo(-19.5f, pedTopY)
+            cubicTo(-23.0f, -34.0f, -20.5f, -52.0f, -11.0f, -57.5f)
+            lineTo(11.0f, -57.5f)
+            cubicTo(20.5f, -52.0f, 23.0f, -34.0f, 19.5f, pedTopY)
+            close()
+        }, furCrimsonPaint)
+
+        // Shaggy dark obsidian shoulder mane
+        canvas.drawPath(Path().apply {
+            moveTo(-18.5f, -46.0f)
+            quadTo(-12.5f, -39.5f, -7.2f, -44.2f)
+            quadTo(0f, -36.5f, 7.2f, -44.2f)
+            quadTo(12.5f, -39.5f, 18.5f, -46.0f)
+            quadTo(16.5f, -58.0f, 0f, -60.5f)
+            quadTo(-16.5f, -58.0f, -18.5f, -46.0f)
+            close()
+        }, furDarkPaint)
+
+        // Front legs & paws planted cleanly on the pedestal
+        val legPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -14f, -42f, 14f, pedTopY,
+                intArrayOf(Color.parseColor("#C2292E"), Color.parseColor("#751219")),
+                null,
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRoundRect(RectF(-13.8f, -41.0f, -6.2f, pedTopY + 0.2f), 3.4f, 3.4f, legPaint)
+        canvas.drawRoundRect(RectF(6.2f, -41.0f, 13.8f, pedTopY + 0.2f), 3.4f, 3.4f, legPaint)
+        // Paws & claws
+        canvas.drawOval(RectF(-15.5f, pedTopY - 5.2f, -5.2f, pedTopY + 0.4f), furDarkPaint)
+        canvas.drawOval(RectF(5.2f, pedTopY - 5.2f, 15.5f, pedTopY + 0.4f), furDarkPaint)
+        val clawPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#E6D4B8") }
+        for (cx in floatArrayOf(-13.2f, -10.4f, -7.6f, 7.6f, 10.4f, 13.2f)) {
+            canvas.drawCircle(cx, pedTopY - 0.8f, 0.85f, clawPaint)
+        }
+
+        // Helper to draw a sculpted Hades Cerberus head + spiked golden collar
+        fun drawCerberusHead(cx: Float, cy: Float, scale: Float, tiltDeg: Float) {
+            canvas.save()
+            canvas.translate(cx, cy)
+            canvas.rotate(tiltDeg)
+            canvas.scale(scale, scale)
+
+            // Neck base
+            canvas.drawRoundRect(RectF(-6.8f, 4.0f, 6.8f, 17.0f), 3.0f, 3.0f, furCrimsonPaint)
+
+            // Iconic spiked dark collar + gleaming golden spikes
+            val collarRect = RectF(-8.6f, 7.2f, 8.6f, 12.2f)
+            canvas.drawRoundRect(collarRect, 2.2f, 2.2f, furDarkPaint)
+            canvas.drawRoundRect(collarRect, 2.2f, 2.2f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(120, 232, 184, 78)
+                style = Paint.Style.STROKE
+                strokeWidth = 0.65f
+            })
+            for (sx in floatArrayOf(-5.6f, 0f, 5.6f)) {
+                canvas.drawPath(Path().apply {
+                    moveTo(sx - 1.7f, 11.4f)
+                    lineTo(sx, 15.2f)
+                    lineTo(sx + 1.7f, 11.4f)
+                    close()
+                }, goldPaint)
+            }
+
+            // Pointed crimson & black hound ears
+            val leftEar = Path().apply {
+                moveTo(-8.2f, -4.5f)
+                lineTo(-10.8f, -18.2f)
+                lineTo(-2.6f, -9.4f)
+                close()
+            }
+            val rightEar = Path().apply {
+                moveTo(8.2f, -4.5f)
+                lineTo(10.8f, -18.2f)
+                lineTo(2.6f, -9.4f)
+                close()
+            }
+            canvas.drawPath(leftEar, furCrimsonPaint)
+            canvas.drawPath(rightEar, furCrimsonPaint)
+            // Inner dark ear triangles
+            canvas.drawPath(Path().apply {
+                moveTo(-7.2f, -6.2f)
+                lineTo(-9.0f, -14.2f)
+                lineTo(-4.0f, -8.8f)
+                close()
+            }, furDarkPaint)
+            canvas.drawPath(Path().apply {
+                moveTo(7.2f, -6.2f)
+                lineTo(9.0f, -14.2f)
+                lineTo(4.0f, -8.8f)
+                close()
+            }, furDarkPaint)
+
+            // Main head cranium
+            canvas.drawPath(Path().apply {
+                moveTo(0f, -10.8f)
+                cubicTo(8.6f, -10.6f, 11.4f, -3.5f, 8.8f, 4.6f)
+                quadTo(4.6f, 9.2f, 0f, 9.4f)
+                quadTo(-4.6f, 9.2f, -8.8f, 4.6f)
+                cubicTo(-11.4f, -3.5f, -8.6f, -10.6f, 0f, -10.8f)
+                close()
+            }, furCrimsonPaint)
+
+            // Sculpted darker snout/muzzle
+            canvas.drawOval(RectF(-5.2f, 0.2f, 5.2f, 8.4f), furDarkPaint)
+            // Nose
+            canvas.drawPath(Path().apply {
+                moveTo(-2.4f, 1.4f)
+                lineTo(2.4f, 1.4f)
+                lineTo(0f, 4.2f)
+                close()
+            }, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#0D0A0C") })
+            // Tiny white fangs
+            val fangPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFF8EE") }
+            canvas.drawPath(Path().apply {
+                moveTo(-3.2f, 5.4f); lineTo(-2.4f, 7.6f); lineTo(-1.6f, 5.4f); close()
+                moveTo(1.6f, 5.4f); lineTo(2.4f, 7.6f); lineTo(3.2f, 5.4f); close()
+            }, fangPaint)
+
+            // Fierce glowing Hades amber-gold eyes
+            val eyeGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.parseColor("#FFDC62")
+            }
+            canvas.drawPath(Path().apply {
+                moveTo(-6.2f, -3.2f)
+                lineTo(-2.2f, -1.6f)
+                lineTo(-5.0f, -0.5f)
+                close()
+                moveTo(6.2f, -3.2f)
+                lineTo(2.2f, -1.6f)
+                lineTo(5.0f, -0.5f)
+                close()
+            }, eyeGlowPaint)
+
+            // Subtle warm rim catchlight along brow
+            canvas.drawArc(
+                RectF(-8.2f, -10.0f, 8.2f, 2.0f),
+                205f, 130f, false,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.argb(95, 255, 196, 178)
+                    style = Paint.Style.STROKE
+                    strokeWidth = 0.7f
+                    strokeCap = Paint.Cap.ROUND
+                }
+            )
+
+            canvas.restore()
+        }
+
+        // Flanking heads first, central head proud in front
+        drawCerberusHead(cx = -17.8f, cy = -61.5f, scale = 0.84f, tiltDeg = -16f)
+        drawCerberusHead(cx = 17.8f, cy = -61.5f, scale = 0.84f, tiltDeg = 16f)
+        drawCerberusHead(cx = 0f, cy = -74.5f, scale = 1.0f, tiltDeg = 0f)
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. HELLDIVER B-01 TACTICAL HELMET (Collector's stand + matte black & yellow helmet)
+    // -------------------------------------------------------------------------
+    private fun drawHelldiverHelmet(canvas: Canvas, isDarkMode: Boolean) {
+        val metalBasePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -24f, 0f, 24f, 0f,
+                intArrayOf(
+                    Color.parseColor(if (isDarkMode) "#2B3038" else "#20242B"),
+                    Color.parseColor(if (isDarkMode) "#4E5663" else "#414854"),
+                    Color.parseColor(if (isDarkMode) "#313740" else "#252A32"),
+                    Color.parseColor(if (isDarkMode) "#1A1E24" else "#14171C")
+                ),
+                floatArrayOf(0f, 0.30f, 0.70f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        val helldiverYellowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -8f, -94f, 8f, -34f,
+                intArrayOf(
+                    Color.parseColor("#FFE047"),
+                    Color.parseColor("#F0B818"),
+                    Color.parseColor("#C28A0C")
+                ),
+                floatArrayOf(0f, 0.55f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+
+        // Heavy chamfered gunmetal collector stand
+        canvas.drawRoundRect(RectF(-23.5f, -7.2f, 23.5f, 0f), 1.4f, 1.4f, metalBasePaint)
+        canvas.drawRoundRect(RectF(-18.5f, -10.8f, 18.5f, -6.8f), 1.2f, 1.2f, metalBasePaint)
+
+        // Iconic Helldivers yellow/black hazard stripe strip on the stand front
+        canvas.save()
+        val hazardRect = RectF(-16.5f, -5.0f, 16.5f, -2.2f)
+        canvas.clipRect(hazardRect)
+        canvas.drawRect(hazardRect, helldiverYellowPaint)
+        val hazardBlackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#171A20") }
+        var hx = -20f
+        while (hx < 20f) {
+            canvas.drawPath(Path().apply {
+                moveTo(hx, -2.0f)
+                lineTo(hx + 2.4f, -2.0f)
+                lineTo(hx + 4.4f, -5.2f)
+                lineTo(hx + 2.0f, -5.2f)
+                close()
+            }, hazardBlackPaint)
+            hx += 5.2f
+        }
+        canvas.restore()
+
+        // Vertical display neck column
+        canvas.drawRoundRect(RectF(-4.8f, -32.0f, 4.8f, -10.4f), 1.0f, 1.0f, metalBasePaint)
+        canvas.drawRoundRect(RectF(-7.6f, -33.2f, 7.6f, -29.8f), 1.0f, 1.0f, metalBasePaint)
+        // Subtle metallic neck highlight
+        canvas.drawRect(
+            -2.4f, -30.0f, -1.0f, -11.0f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(65, 224, 236, 255) }
+        )
+
+        // Side ear-comms modules (behind main helmet shell)
+        val earPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor(if (isDarkMode) "#39404A" else "#2B3038")
+        }
+        canvas.drawRoundRect(RectF(-26.0f, -65.0f, -20.5f, -51.5f), 2.0f, 2.0f, earPaint)
+        canvas.drawRoundRect(RectF(20.5f, -65.0f, 26.0f, -51.5f), 2.0f, 2.0f, earPaint)
+        // Tiny amber comms LED dots
+        val ledPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFC928") }
+        canvas.drawCircle(-23.4f, -55.0f, 1.05f, ledPaint)
+        canvas.drawCircle(23.4f, -55.0f, 1.05f, ledPaint)
+
+        // Main B-01 Tactical helmet shell silhouette
+        val shellPath = Path().apply {
+            moveTo(0f, -94.0f)
+            cubicTo(15.2f, -93.8f, 24.4f, -81.8f, 24.0f, -64.5f)
+            lineTo(22.4f, -49.5f)
+            lineTo(15.2f, -34.5f)
+            quadTo(7.2f, -29.8f, 0f, -29.6f)
+            quadTo(-7.2f, -29.8f, -15.2f, -34.5f)
+            lineTo(-22.4f, -49.5f)
+            lineTo(-24.0f, -64.5f)
+            cubicTo(-24.4f, -81.8f, -15.2f, -93.8f, 0f, -94.0f)
+            close()
+        }
+        val shellPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -24f, -94f, 24f, -32f,
+                intArrayOf(
+                    Color.parseColor(if (isDarkMode) "#4E5562" else "#3F4550"),
+                    Color.parseColor(if (isDarkMode) "#313640" else "#262A32"),
+                    Color.parseColor(if (isDarkMode) "#1D2027" else "#16191F")
+                ),
+                floatArrayOf(0f, 0.45f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawPath(shellPath, shellPaint)
+
+        // Signature bold Helldivers yellow central crown stripe (clipped cleanly to helmet shell)
+        canvas.save()
+        canvas.clipPath(shellPath)
+        canvas.drawPath(Path().apply {
+            moveTo(-4.8f, -95.0f)
+            lineTo(4.8f, -95.0f)
+            lineTo(3.8f, -64.2f)
+            lineTo(-3.8f, -64.2f)
+            close()
+        }, helldiverYellowPaint)
+
+        // Subtle angular yellow cheek accent bands
+        canvas.drawPath(Path().apply {
+            moveTo(-23.0f, -48.5f)
+            lineTo(-15.5f, -44.2f)
+            lineTo(-14.6f, -41.4f)
+            lineTo(-22.4f, -45.6f)
+            close()
+            moveTo(23.0f, -48.5f)
+            lineTo(15.5f, -44.2f)
+            lineTo(14.6f, -41.4f)
+            lineTo(22.4f, -45.6f)
+            close()
+        }, helldiverYellowPaint)
+        canvas.restore()
+
+        // Angular armored brow ridge overhanging visor
+        val browPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor(if (isDarkMode) "#252932" else "#1B1E25")
+        }
+        canvas.drawPath(Path().apply {
+            moveTo(-21.8f, -64.5f)
+            lineTo(-9.5f, -66.8f)
+            lineTo(0f, -64.0f)
+            lineTo(9.5f, -66.8f)
+            lineTo(21.8f, -64.5f)
+            lineTo(20.6f, -61.2f)
+            lineTo(9.0f, -63.0f)
+            lineTo(0f, -60.2f)
+            lineTo(-9.0f, -63.0f)
+            lineTo(-20.6f, -61.2f)
+            close()
+        }, browPaint)
+
+        // Recessed glossy smoked-black tactical visor
+        val visorPath = Path().apply {
+            moveTo(-19.8f, -61.4f)
+            lineTo(-8.8f, -62.8f)
+            lineTo(0f, -59.8f)
+            lineTo(8.8f, -62.8f)
+            lineTo(19.8f, -61.4f)
+            lineTo(17.2f, -49.2f)
+            lineTo(6.8f, -46.8f)
+            lineTo(0f, -49.6f)
+            lineTo(-6.8f, -46.8f)
+            lineTo(-17.2f, -49.2f)
+            close()
+        }
+        val visorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -18f, -62f, 18f, -47f,
+                intArrayOf(
+                    Color.parseColor("#1D2A3D"),
+                    Color.parseColor("#0B1018"),
+                    Color.parseColor("#05070C")
+                ),
+                floatArrayOf(0f, 0.50f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawPath(visorPath, visorPaint)
+
+        // Crisp diagonal glossy reflection across the left side of the visor
+        canvas.save()
+        canvas.clipPath(visorPath)
+        canvas.drawPath(Path().apply {
+            moveTo(-16.0f, -46.0f)
+            lineTo(-6.2f, -64.0f)
+            lineTo(-2.4f, -64.0f)
+            lineTo(-12.2f, -46.0f)
+            close()
+        }, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(95, 210, 232, 255)
+        })
+        canvas.drawPath(Path().apply {
+            moveTo(-10.0f, -46.0f)
+            lineTo(-0.8f, -64.0f)
+            lineTo(0.8f, -64.0f)
+            lineTo(-8.4f, -46.0f)
+            close()
+        }, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(50, 210, 232, 255)
+        })
+        canvas.restore()
+
+        // Chin respirator housing & horizontal vent louvers
+        val chinPath = Path().apply {
+            moveTo(-8.8f, -44.2f)
+            lineTo(8.8f, -44.2f)
+            lineTo(6.4f, -31.8f)
+            lineTo(-6.4f, -31.8f)
+            close()
+        }
+        canvas.drawPath(chinPath, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#14171D")
+        })
+        val ventPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor(if (isDarkMode) "#58606E" else "#474E5B")
+            style = Paint.Style.STROKE
+            strokeWidth = 1.15f
+            strokeCap = Paint.Cap.ROUND
+        }
+        canvas.drawLine(-5.6f, -40.8f, 5.6f, -40.8f, ventPaint)
+        canvas.drawLine(-5.0f, -37.8f, 5.0f, -37.8f, ventPaint)
+        canvas.drawLine(-4.2f, -34.8f, 4.2f, -34.8f, ventPaint)
+
+        // Crisp tactical rim catchlight along helmet dome
+        canvas.drawArc(
+            RectF(-21.5f, -92.5f, 21.5f, -54.0f),
+            202f, 68f, false,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(if (isDarkMode) 115 else 90, 226, 236, 252)
+                style = Paint.Style.STROKE
+                strokeWidth = 1.0f
+                strokeCap = Paint.Cap.ROUND
+            }
+        )
     }
 
     private fun withAlpha(color: Int, alpha: Int): Int =
