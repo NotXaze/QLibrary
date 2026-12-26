@@ -119,6 +119,7 @@ internal fun LiveShelfWidgetPreview(
     orderedBooks: List<Book>,
     bookends: List<WidgetBookendPlacement>,
     customBookOrder: List<Long> = emptyList(),
+    frontFacingBookIds: Set<Long> = emptySet(),
     woodFinish: ShelfWoodFinish,
     backdrop: ShelfWidgetBackdrop,
     showHeader: Boolean,
@@ -146,7 +147,8 @@ internal fun LiveShelfWidgetPreview(
         showHeader,
         advancedMode,
         bookends,
-        customBookOrder
+        customBookOrder,
+        frontFacingBookIds
     ) {
         ShelfWidgetConfig(
             shelfId = shelfId,
@@ -155,7 +157,8 @@ internal fun LiveShelfWidgetPreview(
             showHeader = showHeader,
             advancedMode = advancedMode,
             bookends = if (advancedMode) bookends else emptyList(),
-            customBookOrder = if (advancedMode) customBookOrder else emptyList()
+            customBookOrder = if (advancedMode) customBookOrder else emptyList(),
+            frontFacingBookIds = if (advancedMode) frontFacingBookIds else emptySet()
         )
     }
     val targetShelf = remember(shelfId, shelfName, shelfColorHex) {

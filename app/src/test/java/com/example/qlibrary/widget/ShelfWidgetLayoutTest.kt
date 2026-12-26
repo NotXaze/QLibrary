@@ -475,4 +475,34 @@ class ShelfWidgetLayoutTest {
         assertEquals(ShelfBookendStyle.CERBERUS_STATUE, ShelfBookendStyle.COLOSSEUM.nextVariant())
         assertEquals(ShelfBookendStyle.AMETHYST_GEODE, ShelfBookendStyle.CERBERUS_STATUE.nextVariant())
     }
+
+    @Test
+    fun frontFacingBooks_useFrontWeightAndStayUpright() {
+        val books = listOf(
+            Book(id = 1L, title = "Dune", pageCount = 150),
+            Book(id = 2L, title = "Hyperion", pageCount = 150),
+            Book(id = 3L, title = "Fondation", pageCount = 150)
+        )
+        val distributed = ShelfWidgetLayout.distributeEntriesIntoRows(
+            entries = books.map { ShelfInputItem.BookItem(it) },
+            rowCount = 1,
+            rowWeightUnits = 28,
+            frontFacingBookIds = setOf(2L, 3L)
+        )
+        val placed = distributed.rows.first().filterIsInstance<PlacedShelfEntry.BookEntry>().map { it.placed }
+        assertEquals(3, placed.size)
+        assertEquals(1, placed[0].weightUnits)
+        assertEquals(ShelfWidgetLayout.FRONT_FACING_WEIGHT_UNITS, placed[1].weightUnits)
+        assertEquals(ShelfWidgetLayout.FRONT_FACING_WEIGHT_UNITS, placed[2].weightUnits)
+        assertTrue(!placed[0].isFrontFacing)
+        assertTrue(placed[1].isFrontFacing)
+        assertTrue(placed[2].isFrontFacing)
+
+        val arranged = ShelfWidgetLayout.arrangeRowItems(
+            rowBooks = placed,
+            rowIndex = 0,
+            rowWeightUnits = 28
+        )
+        assertTrue(arranged.all { it is ShelfRowItem.UprightBook })
+    }
 }

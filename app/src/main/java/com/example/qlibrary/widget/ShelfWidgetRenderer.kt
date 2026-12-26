@@ -1,19 +1,27 @@
 package com.example.qlibrary.widget
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
+import android.net.Uri
+import android.text.TextPaint
+import android.text.TextUtils
 import com.example.qlibrary.data.local.entity.Book
 import com.example.qlibrary.data.local.entity.ReadingStatus
+import com.example.qlibrary.util.CoverImageStorage
 import com.example.qlibrary.util.SpineArtworkRenderer
 import com.example.qlibrary.util.SpineColorExtractor
 import com.example.qlibrary.util.SpineStyle
+import java.io.File
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.sin
@@ -901,6 +909,209 @@ object ShelfWidgetRenderer {
         // Crisp, warm ambient-occlusion contact crease where spine rests on the plank (avoids muddy black band)
         drawPlankContactCrease(canvas, rect.left + 0.8f, rect.right - 0.8f, rect.bottom, h, isDarkMode)
 
+        return bitmap
+    }
+
+    /**
+     * Loads a local `file://` cover image downsampled to fit [maxDimensionPx].
+     * Returns `null` for missing/remote/invalid covers so [renderFrontFacingBook] draws a fallback cover.
+     */
+    fun loadLocalCoverBitmap(coverUrl: String?, maxDimensionPx: Int): Bitmap? {
+        val trimmed = coverUrl?.trim() ?: return null
+        if (!trimmed.startsWith("file://")) return null
+        return runCatching {
+            val path = Uri.parse(trimmed).path ?: return@runCatching null
+            val file = File(path)
+            if (!file.exists() || !file.isFile) return@runCatching null
+
+            val boundsOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.absolutePath, boundsOptions)
+            if (boundsOptions.outWidth <= 0 || boundsOptions.outHeight <= 0) return@runCatching null
+
+            val decodeOptions = BitmapFactory.Options().apply {
+                inSampleSize = CoverImageStorage.calculateInSampleSize(
+                    width = boundsOptions.outWidth,
+                    height = boundsOptions.outHeight,
+                    maxDimensionPx = maxDimensionPx.coerceAtLeast(64)
+                )
+                inPreferredConfig = Bitmap.Config.RGB_565
+            }
+            BitmapFactory.decodeFile(file.absolutePath, decodeOptions)
+        }.getOrNull()
+    }
+
+    /**
+     * Renders a book displayed front-facing (cover) resting flush on the shelf plank.
+     * Falls back to a stylized clothbound cover using spine colors when [coverBitmap] is null.
+     */
+    fun renderFrontFacingBook(
+        book: Book,
+        index: Int,
+        slotWidthPx: Int,
+        slotHeightPx: Int,
+        isDarkMode: Boolean,
+        coverBitmap: Bitmap? = null
+    ): Bitmap {
+        val w = slotWidthPx.coerceAtLeast(24)
+        val h = slotHeightPx.coerceAtLeast(64)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        val gapX = (w * 0.045f).coerceIn(2f, 5f)
+        val heightSeed = computeSpineHeightSeed(book, index)
+        val desiredCoverH = h * (0.76f + heightSeed / 100f)
+        val maxCoverW = (w - gapX * 2f).coerceAtLeast(16f)
+        val aspect = 0.67f
+        val coverW = (desiredCoverH * aspect).coerceAtMost(maxCoverW)
+        val coverH = (coverW / aspect).coerceAtMost((h - 5f).coerceAtLeast(24f))
+
+        val left = (w - coverW) * 0.5f
+        val bottom = h.toFloat()
+        val top = (bottom - coverH).coerceAtLeast(4f)
+        val rect = RectF(left, top, left + coverW, bottom)
+        val radius = (coverW * 0.07f).coerceIn(2.5f, 7f)
+
+        // Subtle soft shadow behind the cover for shelf depth
+        val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(if (isDarkMode) 96 else 52, 16, 10, 6)
+        }
+        canvas.drawRoundRect(
+            RectF(rect.left + 1.5f, rect.top + 1.5f, rect.right + 2f, rect.bottom),
+            radius,
+            radius,
+            shadowPaint
+        )
+
+        val clipPath = Path().apply { addRoundRect(rect, radius, radius, Path.Direction.CW) }
+        canvas.save()
+        canvas.clipPath(clipPath)
+
+        if (coverBitmap != null && !coverBitmap.isRecycled && coverBitmap.width > 0 && coverBitmap.height > 0) {
+            // Center-crop cover bitmap into rect
+            val srcRatio = coverBitmap.width.toFloat() / coverBitmap.height.toFloat()
+            val dstRatio = rect.width() / rect.height()
+            val srcRect = if (srcRatio > dstRatio) {
+                val cropW = (coverBitmap.height * dstRatio).toInt().coerceIn(1, coverBitmap.width)
+                val x0 = (coverBitmap.width - cropW) / 2
+                Rect(x0, 0, x0 + cropW, coverBitmap.height)
+            } else {
+                val cropH = (coverBitmap.width / dstRatio).toInt().coerceIn(1, coverBitmap.height)
+                val y0 = (coverBitmap.height - cropH) / 2
+                Rect(0, y0, coverBitmap.width, y0 + cropH)
+            }
+            val imgPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            canvas.drawBitmap(coverBitmap, srcRect, rect, imgPaint)
+        } else {
+            // Stylized clothbound fallback cover using resolved spine colors
+            val colors = SpineColorExtractor.resolveColors(
+                title = book.title,
+                primaryHex = book.spinePrimaryColor,
+                secondaryHex = book.spineSecondaryColor
+            )
+            val primaryInt = SpineColorExtractor.parseColorSafe(colors.primaryHex, Color.parseColor("#2C3E50"))
+            val secondaryInt = SpineColorExtractor.parseColorSafe(colors.secondaryHex, Color.parseColor("#F0E6D2"))
+
+            canvas.drawRect(
+                rect,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    shader = LinearGradient(
+                        rect.left, rect.top, rect.right, rect.bottom,
+                        lighten(primaryInt, 0.08f),
+                        darken(primaryInt, 0.14f),
+                        Shader.TileMode.CLAMP
+                    )
+                }
+            )
+
+            // Inner editorial frame
+            val inset = (coverW * 0.10f).coerceIn(3f, 8f)
+            canvas.drawRoundRect(
+                RectF(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset),
+                (radius * 0.5f).coerceAtLeast(1.5f),
+                (radius * 0.5f).coerceAtLeast(1.5f),
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = (coverW * 0.02f).coerceIn(0.8f, 1.8f)
+                    color = withAlpha(secondaryInt, 165)
+                }
+            )
+
+            // Centered title snippet
+            val innerW = (rect.width() - inset * 2.8f).coerceAtLeast(8f)
+            val titleSize = (coverW * 0.155f).coerceIn(6.5f, 15f)
+            val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = secondaryInt
+                textSize = titleSize
+                typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+                textAlign = Paint.Align.CENTER
+            }
+            val displayTitle = TextUtils.ellipsize(book.title, titlePaint, innerW, TextUtils.TruncateAt.END).toString()
+            canvas.drawText(
+                displayTitle,
+                rect.centerX(),
+                rect.centerY() - titleSize * 0.1f,
+                titlePaint
+            )
+
+            val author = book.authors.firstOrNull()
+            if (!author.isNullOrBlank() && coverW >= 34f) {
+                val authorSize = (coverW * 0.10f).coerceIn(5.5f, 10f)
+                val authorPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = withAlpha(secondaryInt, 200)
+                    textSize = authorSize
+                    typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+                    textAlign = Paint.Align.CENTER
+                }
+                val displayAuthor = TextUtils.ellipsize(author, authorPaint, innerW, TextUtils.TruncateAt.END).toString()
+                canvas.drawText(
+                    displayAuthor,
+                    rect.centerX(),
+                    rect.bottom - inset - authorSize * 1.1f,
+                    authorPaint
+                )
+            }
+        }
+
+        // Subtle left-edge hinge groove so it reads as a physical book cover
+        val creaseW = (coverW * 0.10f).coerceIn(2f, 6f)
+        canvas.drawRect(
+            rect.left,
+            rect.top,
+            rect.left + creaseW,
+            rect.bottom,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    rect.left, 0f, rect.left + creaseW, 0f,
+                    intArrayOf(
+                        Color.argb(56, 0, 0, 0),
+                        Color.argb(30, 255, 255, 255),
+                        Color.TRANSPARENT
+                    ),
+                    floatArrayOf(0f, 0.45f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+
+        canvas.restore()
+
+        // Crisp hairline border around cover edges
+        canvas.drawRoundRect(
+            rect,
+            radius,
+            radius,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = (coverW * 0.015f).coerceIn(0.6f, 1.2f)
+                color = Color.argb(if (isDarkMode) 56 else 38, 255, 255, 255)
+            }
+        )
+
+        if (book.readingStatus == ReadingStatus.READING && rect.width() >= 22f) {
+            drawReadingBookmark(canvas, rect)
+        }
+
+        drawPlankContactCrease(canvas, rect.left + 0.8f, rect.right - 0.8f, rect.bottom, h, isDarkMode)
         return bitmap
     }
 

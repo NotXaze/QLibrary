@@ -462,6 +462,44 @@ class BookRepositoryApiTest {
         assertEquals("PLEIADE", fakeBookDao.books.first { it.id == 2L }.spineStyle)
         assertEquals("FRAMED", fakeBookDao.books.first { it.id == 3L }.spineStyle)
     }
+
+    @Test
+    fun testOnPersistCoverRunsOnInsertSaveAndChangedUpdateOnly() = runTest {
+        val persistedUrls = mutableListOf<String>()
+        val repoWithCovers = BookRepository(
+            bookDao = fakeBookDao,
+            shelfDao = fakeShelfDao,
+            googleBooksApi = fakeGoogleApi,
+            openLibraryApi = fakeOpenLibraryApi,
+            onPersistCover = { url ->
+                persistedUrls.add(url)
+                "file:///covers/local_${persistedUrls.size}.jpg"
+            }
+        )
+
+        val insertedId = repoWithCovers.insertBook(
+            Book(title = "Dune", coverUrl = "https://example.com/dune.jpg")
+        )
+        assertEquals("file:///covers/local_1.jpg", fakeBookDao.books.first { it.id == insertedId }.coverUrl)
+        assertEquals(listOf("https://example.com/dune.jpg"), persistedUrls)
+
+        // Updating rating without changing coverUrl must not re-invoke onPersistCover
+        val current = fakeBookDao.books.first { it.id == insertedId }
+        repoWithCovers.updateBook(current.copy(userRating = 5))
+        assertEquals(1, persistedUrls.size)
+
+        // Changing coverUrl must invoke onPersistCover and save the local URI
+        repoWithCovers.updateBook(current.copy(coverUrl = "https://example.com/dune2.jpg"))
+        assertEquals("file:///covers/local_2.jpg", fakeBookDao.books.first { it.id == insertedId }.coverUrl)
+        assertEquals(listOf("https://example.com/dune.jpg", "https://example.com/dune2.jpg"), persistedUrls)
+
+        // saveBookWithShelves also persists remote cover
+        val savedId = repoWithCovers.saveBookWithShelves(
+            Book(title = "Hyperion", coverUrl = "https://example.com/hyperion.jpg"),
+            emptyList()
+        )
+        assertEquals("file:///covers/local_3.jpg", fakeBookDao.books.first { it.id == savedId }.coverUrl)
+    }
 }
 
 // Shared in-memory DB state so FakeBookDao, FakeShelfDao and FakeCollectionDao mirror Room's single SQLite DB

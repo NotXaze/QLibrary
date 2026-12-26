@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -281,8 +282,10 @@ internal fun ComposerBookRow(
     book: Book,
     collectionName: String?,
     activeBookendLabel: String,
+    isFrontFacing: Boolean,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
+    onToggleFrontFacing: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     onInsertBookendAfter: () -> Unit
@@ -349,6 +352,35 @@ internal fun ComposerBookRow(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+            }
+            IconButton(
+                onClick = onToggleFrontFacing,
+                modifier = Modifier
+                    .size(34.dp)
+                    .then(
+                        if (isFrontFacing) {
+                            Modifier
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer)
+                        } else {
+                            Modifier
+                        }
+                    )
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AutoStories,
+                    contentDescription = if (isFrontFacing) {
+                        "Afficher ${book.title} par la tranche"
+                    } else {
+                        "Afficher ${book.title} de face"
+                    },
+                    tint = if (isFrontFacing) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.size(18.dp)
+                )
             }
             IconButton(
                 onClick = onInsertBookendAfter,

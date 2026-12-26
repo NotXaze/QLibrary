@@ -32,8 +32,16 @@ class BookRepository(
     private val collectionDao: CollectionDao? = null,
     private val bnfApi: BnfApiService? = null,
     private val onDataChanged: (() -> Unit)? = null,
-    private val onBookDeleted: ((Book) -> Unit)? = null
+    private val onBookDeleted: ((Book) -> Unit)? = null,
+    private val onPersistCover: (suspend (String) -> String)? = null
 ) {
+    private suspend fun resolveCoverForSave(book: Book): Book {
+        val url = book.coverUrl?.trim()?.ifEmpty { null } ?: return book
+        val persist = onPersistCover ?: return book
+        val resolved = persist(url)
+        return if (resolved != book.coverUrl) book.copy(coverUrl = resolved) else book
+    }
+
     // --- Local Book Operations ---
     fun getAllBooks(): Flow<List<Book>> = bookDao.getAllBooks()
 
@@ -48,18 +56,24 @@ class BookRepository(
     suspend fun getBookWithShelvesDirect(id: Long): BookWithShelves? = bookDao.getBookWithShelvesDirect(id)
 
     suspend fun insertBook(book: Book): Long {
-        val subscribedShelfIds = book.collectionId?.let { collectionId ->
+        val resolvedBook = resolveCoverForSave(book)
+        val subscribedShelfIds = resolvedBook.collectionId?.let { collectionId ->
             collectionDao?.getShelfIdsForCollection(collectionId)
         }.orEmpty()
-        val newId = bookDao.insertBookWithCollectionShelves(book, subscribedShelfIds)
+        val newId = bookDao.insertBookWithCollectionShelves(resolvedBook, subscribedShelfIds)
         onDataChanged?.invoke()
         return newId
     }
 
     suspend fun insertBooks(books: List<Book>): List<Long> {
         if (books.isEmpty()) return emptyList()
+        val resolvedBooks = if (onPersistCover != null) {
+            books.map { resolveCoverForSave(it) }
+        } else {
+            books
+        }
         val collectionShelvesMap = if (collectionDao != null) {
-            books.mapNotNull { it.collectionId }
+            resolvedBooks.mapNotNull { it.collectionId }
                 .distinct()
                 .associateWith { collectionId ->
                     collectionDao.getShelfIdsForCollection(collectionId)
@@ -68,25 +82,33 @@ class BookRepository(
         } else {
             emptyMap()
         }
-        val ids = bookDao.insertBooksWithCollectionShelves(books, collectionShelvesMap)
+        val ids = bookDao.insertBooksWithCollectionShelves(resolvedBooks, collectionShelvesMap)
         onDataChanged?.invoke()
         return ids
     }
 
     suspend fun updateBook(book: Book) {
-        val subscribedShelfIds = book.collectionId?.let { collectionId ->
+        val newCover = book.coverUrl?.trim()?.ifEmpty { null }
+        val resolvedBook = if (onPersistCover != null && newCover != null) {
+            val existingCover = bookDao.getBookByIdDirect(book.id)?.coverUrl?.trim()?.ifEmpty { null }
+            if (newCover != existingCover) resolveCoverForSave(book) else book
+        } else {
+            book
+        }
+        val subscribedShelfIds = resolvedBook.collectionId?.let { collectionId ->
             collectionDao?.getShelfIdsForCollection(collectionId)
         }.orEmpty()
-        bookDao.updateBookWithCollectionShelves(book, subscribedShelfIds)
+        bookDao.updateBookWithCollectionShelves(resolvedBook, subscribedShelfIds)
         onDataChanged?.invoke()
     }
 
     suspend fun saveBookWithShelves(book: Book, shelfIds: List<Long>): Long {
-        val collectionShelfIds = book.collectionId?.let { collectionId ->
+        val resolvedBook = resolveCoverForSave(book)
+        val collectionShelfIds = resolvedBook.collectionId?.let { collectionId ->
             collectionDao?.getShelfIdsForCollection(collectionId)
         }.orEmpty()
         val effectiveShelfIds = (shelfIds + collectionShelfIds).distinct()
-        val savedId = bookDao.saveBookWithShelves(book, effectiveShelfIds)
+        val savedId = bookDao.saveBookWithShelves(resolvedBook, effectiveShelfIds)
         onDataChanged?.invoke()
         return savedId
     }
@@ -504,8 +526,14 @@ class BookRepository(
             )
         }
 
+        val rowsToImport = if (onPersistCover != null) {
+            parsed.rows.map { row -> row.copy(book = resolveCoverForSave(row.book)) }
+        } else {
+            parsed.rows
+        }
+
         val (importedCount, skippedDuplicatesCount) = bookDao.importBooksAtomic(
-            rows = parsed.rows,
+            rows = rowsToImport,
             includeCollections = collectionDao != null
         )
 

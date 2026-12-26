@@ -199,6 +199,7 @@ class ShelfWidgetConfigActivity : ComponentActivity() {
                 var selectedBackdrop by remember { mutableStateOf(initialConfig.backdrop) }
                 var showHeader by remember { mutableStateOf(initialConfig.showHeader) }
                 var advancedMode by remember { mutableStateOf(initialConfig.advancedMode) }
+                var frontFacingBookIds by remember { mutableStateOf(initialConfig.frontFacingBookIds) }
                 var activeBookendStyle by remember { mutableStateOf(ShelfBookendStyle.POTTED_PLANT) }
                 var expandedBookendUid by remember { mutableStateOf<Long?>(null) }
                 var isSaving by remember { mutableStateOf(false) }
@@ -377,7 +378,8 @@ class ShelfWidgetConfigActivity : ComponentActivity() {
                     val distribution = ShelfWidgetLayout.distributeEntriesIntoRows(
                         entries = previewInputItems,
                         rowCount = rowCount,
-                        rowWeightUnits = rowWeightUnits
+                        rowWeightUnits = rowWeightUnits,
+                        frontFacingBookIds = if (advancedMode) frontFacingBookIds else emptySet()
                     )
                     val visibleBooks = previewBooks.take(distribution.displayedBookCount)
                     val needsHydration = visibleBooks.any {
@@ -514,7 +516,8 @@ class ShelfWidgetConfigActivity : ComponentActivity() {
                                                 showHeader = showHeader,
                                                 advancedMode = advancedMode,
                                                 bookends = placements,
-                                                customBookOrder = customOrder
+                                                customBookOrder = customOrder,
+                                                frontFacingBookIds = if (advancedMode) frontFacingBookIds else emptySet()
                                             ),
                                             orderedRealShelfBookIds = if (advancedMode && finalShelfId != ShelfWidgetPreferences.TO_READ_SHELF_ID) {
                                                 orderedBookIds
@@ -568,6 +571,7 @@ class ShelfWidgetConfigActivity : ComponentActivity() {
                                 orderedBooks = previewBooks,
                                 bookends = previewBookends,
                                 customBookOrder = previewCustomBookOrder,
+                                frontFacingBookIds = frontFacingBookIds,
                                 woodFinish = selectedWood,
                                 backdrop = selectedBackdrop,
                                 showHeader = showHeader,
@@ -1067,8 +1071,16 @@ class ShelfWidgetConfigActivity : ComponentActivity() {
                                                     book = item.book,
                                                     collectionName = collectionName,
                                                     activeBookendLabel = activeBookendStyle.shortLabel,
+                                                    isFrontFacing = item.book.id in frontFacingBookIds,
                                                     canMoveUp = index > 0,
                                                     canMoveDown = index < composerItems.lastIndex,
+                                                    onToggleFrontFacing = {
+                                                        frontFacingBookIds = if (item.book.id in frontFacingBookIds) {
+                                                            frontFacingBookIds - item.book.id
+                                                        } else {
+                                                            frontFacingBookIds + item.book.id
+                                                        }
+                                                    },
                                                     onMoveUp = {
                                                         val mutable = composerItems.toMutableList()
                                                         val moved = mutable.removeAt(index)

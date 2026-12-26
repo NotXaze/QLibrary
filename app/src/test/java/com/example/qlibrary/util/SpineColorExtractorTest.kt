@@ -126,4 +126,18 @@ class SpineColorExtractorTest {
         assertEquals(1, CoverImageStorage.calculateInSampleSize(0, 0, 1200))
         assertEquals(1, CoverImageStorage.calculateInSampleSize(4000, 3000, 0))
     }
+
+    @Test
+    fun coverImageStorage_remoteUrlHelpers_detectAndUpgradeHttp() {
+        assertTrue(CoverImageStorage.isRemoteHttpUrl("https://example.com/a.jpg"))
+        assertTrue(CoverImageStorage.isRemoteHttpUrl("  HTTP://example.com/a.jpg  "))
+        assertFalse(CoverImageStorage.isRemoteHttpUrl("file:///data/user/0/app/files/covers/a.jpg"))
+        assertFalse(CoverImageStorage.isRemoteHttpUrl("content://media/picker/123"))
+        assertFalse(CoverImageStorage.isRemoteHttpUrl(null))
+        assertFalse(CoverImageStorage.isRemoteHttpUrl("   "))
+
+        assertEquals("https://example.com/a.jpg", CoverImageStorage.normalizeRemoteUrl("http://example.com/a.jpg"))
+        assertEquals("https://example.com/a.jpg", CoverImageStorage.normalizeRemoteUrl("  HTTP://example.com/a.jpg "))
+        assertEquals("https://example.com/a.jpg", CoverImageStorage.normalizeRemoteUrl("https://example.com/a.jpg"))
+    }
 }

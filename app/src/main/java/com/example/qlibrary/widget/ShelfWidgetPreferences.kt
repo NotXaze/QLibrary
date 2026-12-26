@@ -39,7 +39,8 @@ data class ShelfWidgetConfig(
     val showHeader: Boolean = true,
     val advancedMode: Boolean = false,
     val bookends: List<WidgetBookendPlacement> = emptyList(),
-    val customBookOrder: List<Long> = emptyList()
+    val customBookOrder: List<Long> = emptyList(),
+    val frontFacingBookIds: Set<Long> = emptySet()
 ) {
     /** Bookends effectively applied at render time (empty outside advanced mode). */
     val effectiveBookends: List<WidgetBookendPlacement>
@@ -48,6 +49,10 @@ data class ShelfWidgetConfig(
     /** Custom virtual-shelf book order effectively applied at render time (empty outside advanced mode). */
     val effectiveCustomBookOrder: List<Long>
         get() = if (advancedMode) customBookOrder else emptyList()
+
+    /** Books displayed front-facing (cover) instead of by spine (empty outside advanced mode). */
+    val effectiveFrontFacingBookIds: Set<Long>
+        get() = if (advancedMode) frontFacingBookIds else emptySet()
 }
 
 object ShelfWidgetPreferences {
@@ -59,6 +64,7 @@ object ShelfWidgetPreferences {
     private const val KEY_PREFIX_ADVANCED = "widget_advanced_mode_"
     private const val KEY_PREFIX_BOOKENDS = "widget_bookends_"
     private const val KEY_PREFIX_BOOK_ORDER = "widget_book_order_"
+    private const val KEY_PREFIX_FRONT_FACING = "widget_front_facing_"
 
     const val NO_SHELF = -1L
     const val TO_READ_SHELF_ID = -2L
@@ -91,6 +97,10 @@ object ShelfWidgetPreferences {
                 KEY_PREFIX_BOOK_ORDER + appWidgetId,
                 WidgetBookendCodec.encodeBookOrder(config.customBookOrder)
             )
+            .putString(
+                KEY_PREFIX_FRONT_FACING + appWidgetId,
+                WidgetBookendCodec.encodeBookOrder(config.frontFacingBookIds.toList())
+            )
             .apply()
     }
 
@@ -98,11 +108,14 @@ object ShelfWidgetPreferences {
         val p = prefs(context)
         val bookends = WidgetBookendCodec.decodePlacements(p.getString(KEY_PREFIX_BOOKENDS + appWidgetId, null))
         val customBookOrder = WidgetBookendCodec.decodeBookOrder(p.getString(KEY_PREFIX_BOOK_ORDER + appWidgetId, null))
+        val frontFacingBookIds = WidgetBookendCodec.decodeBookOrder(
+            p.getString(KEY_PREFIX_FRONT_FACING + appWidgetId, null)
+        ).toSet()
         val advancedKey = KEY_PREFIX_ADVANCED + appWidgetId
         val advancedMode = if (p.contains(advancedKey)) {
             p.getBoolean(advancedKey, false)
         } else {
-            bookends.isNotEmpty() || customBookOrder.isNotEmpty()
+            bookends.isNotEmpty() || customBookOrder.isNotEmpty() || frontFacingBookIds.isNotEmpty()
         }
         return ShelfWidgetConfig(
             shelfId = p.getLong(KEY_PREFIX_SHELF + appWidgetId, NO_SHELF),
@@ -111,7 +124,8 @@ object ShelfWidgetPreferences {
             showHeader = p.getBoolean(KEY_PREFIX_HEADER + appWidgetId, true),
             advancedMode = advancedMode,
             bookends = bookends,
-            customBookOrder = customBookOrder
+            customBookOrder = customBookOrder,
+            frontFacingBookIds = frontFacingBookIds
         )
     }
 
@@ -124,6 +138,7 @@ object ShelfWidgetPreferences {
             .remove(KEY_PREFIX_ADVANCED + appWidgetId)
             .remove(KEY_PREFIX_BOOKENDS + appWidgetId)
             .remove(KEY_PREFIX_BOOK_ORDER + appWidgetId)
+            .remove(KEY_PREFIX_FRONT_FACING + appWidgetId)
             .apply()
     }
 }

@@ -6,10 +6,13 @@ import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import androidx.core.content.FileProvider
+import com.example.qlibrary.data.remote.NetworkClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
@@ -21,6 +24,76 @@ object CoverImageStorage {
     private const val CAMERA_CACHE_DIR = "camera_covers"
     private const val MAX_DIMENSION_PX = 1200
     private const val JPEG_QUALITY = 88
+    internal const val MAX_REMOTE_IMAGE_BYTES = 10L * 1024L * 1024L
+
+    internal fun isRemoteHttpUrl(coverUrl: String?): Boolean {
+        val trimmed = coverUrl?.trim() ?: return false
+        return trimmed.startsWith("http://", ignoreCase = true) ||
+            trimmed.startsWith("https://", ignoreCase = true)
+    }
+
+    internal fun normalizeRemoteUrl(coverUrl: String): String {
+        val trimmed = coverUrl.trim()
+        return if (trimmed.startsWith("http://", ignoreCase = true)) {
+            "https://${trimmed.substring(7)}"
+        } else {
+            trimmed
+        }
+    }
+
+    /**
+     * Downloads a remote HTTP(S) cover image and saves it locally in `filesDir/covers/`
+     * using the same bounded decode + JPEG compression as [saveFromUri].
+     * Returns the `file://` URI string on success, or `null` on failure.
+     */
+    suspend fun downloadAndSave(
+        context: Context,
+        remoteUrl: String,
+        client: OkHttpClient = NetworkClient.okHttpClient,
+        ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    ): String? = withContext(ioDispatcher) {
+        if (!isRemoteHttpUrl(remoteUrl)) return@withContext null
+        val appContext = context.applicationContext
+        val cacheDir = File(appContext.cacheDir, CAMERA_CACHE_DIR).apply { mkdirs() }
+        val tempFile = File(cacheDir, "remote_${System.currentTimeMillis()}_${UUID.randomUUID()}.tmp")
+        try {
+            val request = Request.Builder()
+                .url(normalizeRemoteUrl(remoteUrl))
+                .get()
+                .build()
+
+            val downloaded = client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@use false
+                val body = response.body ?: return@use false
+                val declaredLength = body.contentLength()
+                if (declaredLength > MAX_REMOTE_IMAGE_BYTES) return@use false
+
+                body.byteStream().use { input ->
+                    FileOutputStream(tempFile).use { output ->
+                        val buffer = ByteArray(8 * 1024)
+                        var total = 0L
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            total += read
+                            if (total > MAX_REMOTE_IMAGE_BYTES) return@use false
+                            output.write(buffer, 0, read)
+                        }
+                    }
+                }
+                tempFile.length() > 0L
+            }
+
+            if (!downloaded) return@withContext null
+            saveFromUri(appContext, Uri.fromFile(tempFile), ioDispatcher)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        } finally {
+            deleteTempFile(tempFile)
+        }
+    }
 
     fun createTempCameraUri(context: Context): Pair<File, Uri> {
         val cacheDir = File(context.cacheDir, CAMERA_CACHE_DIR).apply { mkdirs() }

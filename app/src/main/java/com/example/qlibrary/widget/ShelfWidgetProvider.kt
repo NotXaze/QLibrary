@@ -163,7 +163,8 @@ class ShelfWidgetProvider : AppWidgetProvider() {
             val initialDistribution = ShelfWidgetLayout.distributeEntriesIntoRows(
                 entries = initialEntries,
                 rowCount = rowCount,
-                rowWeightUnits = rowWeightUnits
+                rowWeightUnits = rowWeightUnits,
+                frontFacingBookIds = config.effectiveFrontFacingBookIds
             )
 
             // Hydrate missing cover spine colors only for the visible books (bounded time & count)
@@ -218,7 +219,8 @@ class ShelfWidgetProvider : AppWidgetProvider() {
             val distributed = ShelfWidgetLayout.distributeEntriesIntoRows(
                 entries = entries,
                 rowCount = rowCount,
-                rowWeightUnits = rowWeightUnits
+                rowWeightUnits = rowWeightUnits,
+                frontFacingBookIds = config.effectiveFrontFacingBookIds
             )
 
             val nightMask = appContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
@@ -477,13 +479,34 @@ class ShelfWidgetProvider : AppWidgetProvider() {
                             val slotWidth = ((usableSpinesWidthPx * item.weightUnits) / rowWeightUnits)
                                 .roundToInt()
                                 .coerceAtLeast(16)
-                            val spineBitmap = ShelfWidgetRenderer.renderBookSpine(
-                                book = placed.book,
-                                index = placed.globalIndex,
-                                slotWidthPx = slotWidth,
-                                slotHeightPx = spineSlotHeightPx,
-                                isDarkMode = isDarkMode
-                            )
+                            val spineBitmap = if (placed.isFrontFacing) {
+                                val coverBitmap = ShelfWidgetRenderer.loadLocalCoverBitmap(
+                                    coverUrl = placed.book.coverUrl,
+                                    maxDimensionPx = maxOf(slotWidth, spineSlotHeightPx)
+                                )
+                                try {
+                                    ShelfWidgetRenderer.renderFrontFacingBook(
+                                        book = placed.book,
+                                        index = placed.globalIndex,
+                                        slotWidthPx = slotWidth,
+                                        slotHeightPx = spineSlotHeightPx,
+                                        isDarkMode = isDarkMode,
+                                        coverBitmap = coverBitmap
+                                    )
+                                } finally {
+                                    if (coverBitmap != null && !coverBitmap.isRecycled) {
+                                        coverBitmap.recycle()
+                                    }
+                                }
+                            } else {
+                                ShelfWidgetRenderer.renderBookSpine(
+                                    book = placed.book,
+                                    index = placed.globalIndex,
+                                    slotWidthPx = slotWidth,
+                                    slotHeightPx = spineSlotHeightPx,
+                                    isDarkMode = isDarkMode
+                                )
+                            }
                             val spineView = RemoteViews(appContext.packageName, spineLayoutForWeight(item.weightUnits))
                             spineView.setImageViewBitmap(R.id.widget_spine_item_image, spineBitmap)
                             if (interactive) {

@@ -7,7 +7,8 @@ import kotlin.math.roundToInt
 data class PlacedShelfBook(
     val book: Book,
     val globalIndex: Int,
-    val weightUnits: Int
+    val weightUnits: Int,
+    val isFrontFacing: Boolean = false
 )
 
 /**
@@ -105,6 +106,7 @@ object ShelfWidgetLayout {
 
     /** Header 32dp + 4dp marginBottom in widget_shelf.xml. */
     const val HEADER_RESERVATION_DP = 36
+    const val FRONT_FACING_WEIGHT_UNITS = 5
     private const val PAGES_PER_UNIT = 150f
     private const val DEFAULT_PAGE_COUNT = 250
     private const val TARGET_UNIT_DP = 10.5f
@@ -174,7 +176,8 @@ object ShelfWidgetLayout {
     fun distributeEntriesIntoRows(
         entries: List<ShelfInputItem>,
         rowCount: Int,
-        rowWeightUnits: Int
+        rowWeightUnits: Int,
+        frontFacingBookIds: Set<Long> = emptySet()
     ): DistributedShelfEntries {
         val safeRowCount = rowCount.coerceIn(1, MAX_ROWS)
         val safeRowUnits = rowWeightUnits.coerceAtLeast(1)
@@ -187,8 +190,12 @@ object ShelfWidgetLayout {
         var displayedBooks = 0
 
         for (entry in entries) {
+            val isFrontFacing = entry is ShelfInputItem.BookItem && entry.book.id in frontFacingBookIds
             val weight = when (entry) {
-                is ShelfInputItem.BookItem -> spineWeightUnits(entry.book.pageCount).coerceAtMost(safeRowUnits)
+                is ShelfInputItem.BookItem -> {
+                    val rawWeight = if (isFrontFacing) FRONT_FACING_WEIGHT_UNITS else spineWeightUnits(entry.book.pageCount)
+                    rawWeight.coerceAtMost(safeRowUnits)
+                }
                 is ShelfInputItem.BookendItem -> entry.style.weightUnits.coerceAtMost(safeRowUnits)
             }
             if (usedUnits + weight > safeRowUnits) {
@@ -205,7 +212,8 @@ object ShelfWidgetLayout {
                             PlacedShelfBook(
                                 book = entry.book,
                                 globalIndex = bookGlobalIndex,
-                                weightUnits = weight
+                                weightUnits = weight,
+                                isFrontFacing = isFrontFacing
                             )
                         )
                     )
@@ -328,7 +336,7 @@ object ShelfWidgetLayout {
         val absHash = (rawHash xor (rawHash ushr 16)) and Long.MAX_VALUE
 
         val lastBook = rowBooks.last()
-        val canLean = lastBook.weightUnits <= MAX_LEANING_BOOK_WEIGHT && freeUnits >= LEAN_EXTRA_UNITS
+        val canLean = !lastBook.isFrontFacing && lastBook.weightUnits <= MAX_LEANING_BOOK_WEIGHT && freeUnits >= LEAN_EXTRA_UNITS
 
         // Try 3-book stack first when eligible, falling back to 2-book stack if too tall for the row
         val preferThree = rowBooks.size >= 5 && (absHash % 3L == 0L || freeUnits >= 9)
@@ -340,7 +348,7 @@ object ShelfWidgetLayout {
                 val stacked = rowBooks.takeLast(count)
                 val upright = rowBooks.dropLast(count)
                 val totalHeightDp = stacked.sumOf { horizontalBookHeightDp(it.weightUnits) }
-                val allReasonableThickness = stacked.all { it.weightUnits <= MAX_STACK_BOOK_THICKNESS }
+                val allReasonableThickness = stacked.all { !it.isFrontFacing && it.weightUnits <= MAX_STACK_BOOK_THICKNESS }
                 val uprightUsed = upright.sumOf { it.weightUnits }
                 val availableForStack = safeRowUnits - uprightUsed
                 if (allReasonableThickness &&

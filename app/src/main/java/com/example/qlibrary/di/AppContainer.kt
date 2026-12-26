@@ -39,6 +39,9 @@ class AppContainer(context: Context) {
             },
             onBookDeleted = { book ->
                 CoverImageStorage.deleteIfLocalCover(appContext, book.coverUrl)
+            },
+            onPersistCover = { coverUrl ->
+                CoverImageStorage.downloadAndSave(appContext, coverUrl) ?: coverUrl
             }
         )
     }
