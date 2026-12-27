@@ -18,8 +18,8 @@ android {
         applicationId = "com.example.qlibrary"
         minSdk = 28
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.3.2"
+        versionCode = 9
+        versionName = "1.3.3"
         buildConfigField("String", "GITHUB_REPO", "\"NotXaze/QLibrary\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
